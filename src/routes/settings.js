@@ -4,16 +4,18 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { get, run } = require('../db');
 const { getSettingsObject, setSetting } = require('../db/helpers');
-const { settingsSchema, passwordSchema, validate } = require('../lib/validation');
+const { settingsSchema, passwordSchema, smtpSchema, validate } = require('../lib/validation');
 const { isConfigured } = require('../lib/mailer');
+const { getSmtpConfig, saveSmtpSettings, hasStoredPassword } = require('../lib/mail-settings');
 const { setFlash } = require('../lib/flash');
 const config = require('../config');
 
 const router = express.Router();
 
-function renderSettings(req, res, { errors = {}, status = 200, values = {} } = {}) {
+function renderSettings(req, res, { errors = {}, smtpErrors = {}, status = 200, values = {}, smtpValues = {} } = {}) {
   const settings = getSettingsObject();
   const admin = get('SELECT * FROM admins WHERE id = :id', { id: req.admin.id });
+  const smtpConfig = getSmtpConfig();
 
   res.status(status).render('settings/index', {
     pageTitle: 'Admin Settings',
@@ -21,13 +23,18 @@ function renderSettings(req, res, { errors = {}, status = 200, values = {} } = {
     settings,
     admin,
     errors,
+    smtpErrors,
     values,
     smtpConfigured: isConfigured(),
     smtp: {
-      host: config.smtp.host,
-      port: config.smtp.port,
-      secure: config.smtp.secure,
-      user: config.smtp.user
+      host: smtpValues.host !== undefined ? smtpValues.host : smtpConfig.host,
+      port: smtpValues.port !== undefined ? smtpValues.port : smtpConfig.port,
+      secure: smtpValues.secure !== undefined ? smtpValues.secure === '1' : smtpConfig.secure,
+      user: smtpValues.user !== undefined ? smtpValues.user : smtpConfig.user,
+      fromName: smtpValues.fromName !== undefined ? smtpValues.fromName : smtpConfig.fromName,
+      hasPassword: hasStoredPassword() || Boolean(smtpConfig.pass),
+      passwordSource: smtpConfig.passwordSource,
+      source: smtpConfig.source
     },
     uploadLimit: config.upload.maxBytes,
     schedulerEnabled: config.scheduler.enabled,
@@ -86,6 +93,37 @@ router.post('/profile', (req, res) => {
 
   setFlash(req, 'success', 'Admin profile and system settings saved.');
   res.redirect('/settings');
+});
+
+router.post('/smtp', (req, res) => {
+  const smtpValues = {
+    host: String(req.body.smtp_host || ''),
+    port: String(req.body.smtp_port || ''),
+    secure: req.body.smtp_secure === '0' ? '0' : '1',
+    user: String(req.body.smtp_user || ''),
+    fromName: String(req.body.smtp_from_name || '')
+  };
+
+  const validation = validate(smtpSchema, req.body);
+  if (!validation.success) {
+    return renderSettings(req, res, { status: 422, smtpErrors: validation.errors, smtpValues });
+  }
+
+  const data = validation.data;
+  // Gmail shows App Passwords in groups of four; spaces are not part of the code.
+  const password = String(data.smtp_password || '').replace(/\s+/g, '');
+
+  saveSmtpSettings({
+    host: data.smtp_host,
+    port: data.smtp_port,
+    secure: data.smtp_secure === '1',
+    user: data.smtp_user,
+    fromName: data.smtp_from_name,
+    password
+  });
+
+  setFlash(req, 'success', 'Email sender settings saved. Send a test email to confirm delivery.');
+  res.redirect('/settings#smtp-settings');
 });
 
 router.post('/password', async (req, res, next) => {

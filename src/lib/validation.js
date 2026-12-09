@@ -78,6 +78,15 @@ const testEmailSchema = z.object({
   recipient: emailField
 });
 
+const smtpSchema = z.object({
+  smtp_host: requiredText(1, 200, 'SMTP host'),
+  smtp_port: z.coerce.number().int().min(1, 'Port must be between 1 and 65535.').max(65535, 'Port must be between 1 and 65535.'),
+  smtp_secure: z.enum(['0', '1']).default('1'),
+  smtp_user: emailField,
+  smtp_from_name: requiredText(2, 100, 'Sender display name'),
+  smtp_password: z.string().max(200).optional().default('')
+});
+
 /** Convert a ZodError into a { field: message } map (first error per field). */
 function fieldErrors(error) {
   const errors = {};
@@ -106,6 +115,7 @@ module.exports = {
   settingsSchema,
   passwordSchema,
   testEmailSchema,
+  smtpSchema,
   validate,
   fieldErrors
 };

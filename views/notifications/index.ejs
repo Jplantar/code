@@ -29,8 +29,10 @@
           <div>
             <h3>Gmail SMTP is not configured</h3>
             <p>
-              Add <span class="code-inline">SMTP_USER</span> and <span class="code-inline">SMTP_PASS</span> (a Google App Password) to your
-              <span class="code-inline">.env</span> file, then restart the server. Automatic reminders and test emails will not work until this is complete.
+              Add the sender email and a Google App Password in
+              <a href="/settings#smtp-settings">Admin Settings → Email sender (SMTP)</a>
+              (or set <span class="code-inline">SMTP_USER</span> and <span class="code-inline">SMTP_PASS</span> in <span class="code-inline">.env</span>).
+              Automatic reminders and test emails will not work until this is complete.
             </p>
           </div>
           <div class="banner-actions"><a href="#setup" class="btn btn-sm btn-outline-secondary">How to set up</a></div>
@@ -56,7 +58,7 @@
               <span class="banner-icon"><i class="bi bi-shield-lock"></i></span>
               <div>
                 <h3>Credentials stay on the server</h3>
-                <p>SMTP credentials are read from environment variables and are never stored in the database or exposed in the browser.</p>
+                <p>The app password is encrypted before it is saved and is never sent back to the browser. You can change the sender in <a href="/settings#smtp-settings">Admin Settings</a>.</p>
               </div>
             </div>
           </div>
@@ -246,8 +248,8 @@
               <ol style="font-size:12.8px;color:var(--text-soft);padding-left:18px;line-height:1.8;margin:0">
                 <li>Enable 2-Step Verification on the Google account that will send reminders.</li>
                 <li>Create a Google <strong>App Password</strong> (Google Account → Security → App passwords).</li>
-                <li>Copy <span class="code-inline">.env.example</span> to <span class="code-inline">.env</span> and set <span class="code-inline">SMTP_USER</span> and <span class="code-inline">SMTP_PASS</span>.</li>
-                <li>Restart the server with <span class="code-inline">npm start</span>, then send a test email above.</li>
+                <li>Open <a href="/settings#smtp-settings">Admin Settings → Email sender (SMTP)</a>, enter the sender email and the App Password, then save.</li>
+                <li>Send a test email above to confirm delivery. (Advanced: you can also set <span class="code-inline">SMTP_USER</span> / <span class="code-inline">SMTP_PASS</span> in <span class="code-inline">.env</span>.)</li>
               </ol>
             </div>
             <div class="col-md-6">
@@ -259,7 +261,7 @@
                 SMTP_PASS=your-16-character-app-password<br>
                 ADMIN_NOTIFICATION_EMAIL=your-address@gmail.com
               </div>
-              <p class="muted mt-2 mb-0" style="font-size:11.5px">Use an App Password, never your normal Google password. Credentials are only read on the server.</p>
+              <p class="muted mt-2 mb-0" style="font-size:11.5px">Use an App Password, never your normal Google password. The password is encrypted at rest.</p>
             </div>
           </div>
         </div>

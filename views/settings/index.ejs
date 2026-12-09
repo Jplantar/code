@@ -22,7 +22,7 @@
         <div>
           <div class="breadcrumb-line"><a href="/dashboard">Dashboard</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span>Settings</span></div>
           <h1>Administrator settings</h1>
-          <p>Manage your admin account, organisation name, notification recipient and password.</p>
+          <p>Manage your admin account, organisation name, notification recipient, email sender and password.</p>
         </div>
       </div>
 
@@ -130,12 +130,77 @@
               </form>
             </div>
           </div>
+
+          <div class="panel" id="smtp-settings">
+            <div class="panel-header">
+              <div>
+                <h2><i class="bi bi-envelope-at-fill"></i> Email sender (SMTP)</h2>
+                <p class="panel-sub">The Gmail or Google Workspace account used to send reminders and test emails.</p>
+              </div>
+              <span class="status-indicator <%= smtpConfigured ? 'on' : 'off' %>"><span class="dot"></span><%= smtpConfigured ? 'Ready' : 'Missing' %></span>
+            </div>
+            <div class="panel-body">
+              <form method="post" action="/settings/smtp" novalidate autocomplete="off">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                <div class="form-grid">
+                  <div>
+                    <label class="form-label" for="smtp_host">SMTP host <span class="req">*</span></label>
+                    <input type="text" class="form-control <%= smtpErrors.smtp_host ? 'is-invalid' : '' %>" id="smtp_host" name="smtp_host" value="<%= smtp.host %>" maxlength="200" placeholder="smtp.gmail.com" required>
+                    <% if (smtpErrors.smtp_host) { %><div class="invalid-feedback"><%= smtpErrors.smtp_host %></div><% } %>
+                  </div>
+                  <div>
+                    <label class="form-label" for="smtp_port">Port <span class="req">*</span></label>
+                    <input type="number" class="form-control <%= smtpErrors.smtp_port ? 'is-invalid' : '' %>" id="smtp_port" name="smtp_port" value="<%= smtp.port %>" min="1" max="65535" required>
+                    <% if (smtpErrors.smtp_port) { %><div class="invalid-feedback"><%= smtpErrors.smtp_port %></div><% } %>
+                  </div>
+                  <div>
+                    <label class="form-label" for="smtp_secure">Encryption</label>
+                    <select class="form-select" id="smtp_secure" name="smtp_secure">
+                      <option value="1" <%= smtp.secure ? 'selected' : '' %>>SSL/TLS (port 465)</option>
+                      <option value="0" <%= !smtp.secure ? 'selected' : '' %>>STARTTLS (port 587)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="smtp_user">Sender email <span class="req">*</span></label>
+                    <input type="email" class="form-control <%= smtpErrors.smtp_user ? 'is-invalid' : '' %>" id="smtp_user" name="smtp_user" value="<%= smtp.user %>" maxlength="150" placeholder="certmon@tesda.gov.ph" required>
+                    <% if (smtpErrors.smtp_user) { %><div class="invalid-feedback"><%= smtpErrors.smtp_user %></div><% } %>
+                    <div class="form-text">Reminders are sent from this address.</div>
+                  </div>
+                  <div class="span-2">
+                    <label class="form-label" for="smtp_from_name">Sender display name <span class="req">*</span></label>
+                    <input type="text" class="form-control <%= smtpErrors.smtp_from_name ? 'is-invalid' : '' %>" id="smtp_from_name" name="smtp_from_name" value="<%= smtp.fromName %>" maxlength="100" required>
+                    <% if (smtpErrors.smtp_from_name) { %><div class="invalid-feedback"><%= smtpErrors.smtp_from_name %></div><% } %>
+                  </div>
+                  <div class="span-2">
+                    <label class="form-label" for="smtp_password">App password</label>
+                    <input type="password" class="form-control <%= smtpErrors.smtp_password ? 'is-invalid' : '' %>" id="smtp_password" name="smtp_password" maxlength="200" autocomplete="new-password" placeholder="<%= smtp.hasPassword ? 'Saved — leave blank to keep the current password' : '16-character Google App Password' %>">
+                    <% if (smtpErrors.smtp_password) { %><div class="invalid-feedback"><%= smtpErrors.smtp_password %></div><% } %>
+                    <div class="form-text">Stored encrypted in the database. Leave blank to keep the saved password.</div>
+                  </div>
+                </div>
+
+                <div class="banner info" style="margin:0 0 16px">
+                  <span class="banner-icon"><i class="bi bi-shield-lock"></i></span>
+                  <div>
+                    <h3>Use a Google App Password</h3>
+                    <p>Turn on 2-Step Verification, then create an App Password at <span class="code-inline">myaccount.google.com/apppasswords</span>. Do not use your normal Google password.</p>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i> Save sender settings</button>
+                  <a href="/notifications" class="btn btn-outline-secondary"><i class="bi bi-send me-1"></i> Send a test email</a>
+                </div>
+              </form>
+            </div>
+          </div>
         </div>
 
         <div class="settings-side">
           <div class="panel">
             <div class="panel-header">
-              <h2><i class="bi bi-hdd-network-fill"></i> SMTP configuration</h2>
+              <h2><i class="bi bi-hdd-network-fill"></i> SMTP status</h2>
               <span class="status-indicator <%= smtpConfigured ? 'on' : 'off' %>"><span class="dot"></span><%= smtpConfigured ? 'Ready' : 'Missing' %></span>
             </div>
             <div class="panel-body">
@@ -143,16 +208,11 @@
                 <div class="kv-row"><span class="k">Host</span><span class="v mono"><%= smtp.host %>:<%= smtp.port %></span></div>
                 <div class="kv-row"><span class="k">Encryption</span><span class="v"><%= smtp.secure ? 'SSL/TLS' : 'STARTTLS' %></span></div>
                 <div class="kv-row"><span class="k">Sender</span><span class="v"><%= smtp.user || 'Not set' %></span></div>
-                <div class="kv-row"><span class="k">App password</span><span class="v"><%= smtpConfigured ? 'Configured (hidden)' : 'Not set' %></span></div>
+                <div class="kv-row"><span class="k">App password</span><span class="v"><%= smtp.hasPassword ? 'Saved (encrypted)' : 'Not set' %></span></div>
+                <div class="kv-row"><span class="k">Source</span><span class="v"><%= smtp.source === 'database' ? 'Admin Settings' : (smtp.source === 'environment' ? 'Environment (.env)' : 'Not configured') %></span></div>
               </div>
-              <div class="banner info" style="margin:14px 0 0">
-                <span class="banner-icon"><i class="bi bi-info-circle"></i></span>
-                <div>
-                  <h3>Managed by environment variables</h3>
-                  <p>Edit <span class="code-inline">SMTP_USER</span> and <span class="code-inline">SMTP_PASS</span> in <span class="code-inline">.env</span>, then restart the server. Test delivery from the Gmail Notifications page.</p>
-                </div>
-              </div>
-              <a href="/notifications" class="btn btn-outline-secondary btn-sm w-100 mt-3"><i class="bi bi-envelope-paper me-1"></i> Open notification centre</a>
+              <a href="#smtp-settings" class="btn btn-primary btn-sm w-100 mt-3"><i class="bi bi-pencil-square me-1"></i> Edit sender settings</a>
+              <a href="/notifications" class="btn btn-outline-secondary btn-sm w-100 mt-2"><i class="bi bi-envelope-paper me-1"></i> Open notification centre</a>
             </div>
           </div>
 

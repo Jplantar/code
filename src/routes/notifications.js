@@ -1,9 +1,9 @@
 'use strict';
 
 const express = require('express');
-const config = require('../config');
 const { getSetting } = require('../db/helpers');
 const { isConfigured, sendTestEmail } = require('../lib/mailer');
+const { getSmtpConfig } = require('../lib/mail-settings');
 const {
   runReminderCheck,
   listNotifications,
@@ -24,17 +24,18 @@ router.get('/', (req, res) => {
 
   const { rows, total } = listNotifications({ status, search, limit: 10, offset: (page - 1) * 10 });
   const pagination = paginate(total, page, 10);
+  const smtpConfig = getSmtpConfig();
 
   res.render('notifications/index', {
     pageTitle: 'Gmail Notifications',
     activeNav: 'notifications',
     smtpConfigured: isConfigured(),
     smtp: {
-      host: config.smtp.host,
-      port: config.smtp.port,
-      secure: config.smtp.secure,
-      user: config.smtp.user,
-      fromName: config.smtp.fromName
+      host: smtpConfig.host,
+      port: smtpConfig.port,
+      secure: smtpConfig.secure,
+      user: smtpConfig.user,
+      fromName: smtpConfig.fromName
     },
     notificationsEnabled: getSetting('notifications_enabled', '1') === '1',
     recipient: resolveRecipient(),

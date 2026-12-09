@@ -158,7 +158,8 @@ sudo journalctl -u tvet -f
 1. Sign in to the official sender account (e.g. `certmon@tesda.gov.ph`).
 2. Turn **ON 2-Step Verification**.
 3. Open <https://myaccount.google.com/apppasswords> → create **App Password** named `TVET Monitoring`.
-4. Copy the 16 characters (remove spaces) into `.env` → `SMTP_PASS=`.
+4. Copy the 16 characters (remove spaces) into `.env` → `SMTP_PASS=`, or enter it later in
+   **Admin Settings → Email sender (SMTP)** (stored encrypted in the database).
 5. If your Workspace admin has disabled App Passwords, ask the admin to allow them
    (Admin console → Security → Authentication).
 6. Restart: `sudo systemctl restart tvet`.

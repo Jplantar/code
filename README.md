@@ -34,7 +34,9 @@ records through a protected dashboard.
 - **Reports** — trainer and certificate reports with category/date/search filters, plus
   PDF export, Excel export and print-friendly styling.
 - **Admin settings** — update the admin profile, organisation name, reminder recipient,
-  notification toggle and password. SMTP credentials stay in environment variables.
+  notification toggle, password and the **email sender (SMTP)**. The sender and App
+  Password can be changed in the UI; the password is encrypted before it is stored.
+  Environment variables remain supported and act as a fallback.
 - **Responsive UI** — blue/white/teal sidebar layout built with Bootstrap 5, Bootstrap
   Icons and Chart.js, vendored locally so the app works offline.
 
@@ -175,7 +177,14 @@ password.
 1. Enable **2-Step Verification** on the Google account.
 2. Open **Google Account → Security → App passwords**.
 3. Create an app password (e.g. "TVET monitoring") and copy the 16-character value.
-4. In `.env` set:
+4. Open **Admin Settings → Email sender (SMTP)**, enter:
+   - **Sender email** — e.g. `certmon@tesda.gov.ph`
+   - **App password** — the 16-character value
+   - **Sender display name**, host `smtp.gmail.com`, port `465`, SSL/TLS
+
+   Then click **Save sender settings**.
+
+   Alternatively (advanced), set the same values in `.env`:
 
    ```dotenv
    SMTP_USER=your-address@gmail.com
@@ -183,9 +192,10 @@ password.
    ADMIN_NOTIFICATION_EMAIL=your-address@gmail.com
    ```
 
-5. Restart the server, open **Gmail Notifications**, and use **Send test email**.
+   Values saved in Admin Settings take precedence over `.env`.
+5. Open **Gmail Notifications** and use **Send test email**.
 
-Until `SMTP_USER` and `SMTP_PASS` are valid:
+Until the sender email and app password are valid:
 
 - the notification page shows a configuration warning,
 - the test-email button is disabled,
@@ -281,7 +291,7 @@ Tables:
 - `certificate_categories` — category name, code, validity months
 - `certificates` — trainer/category links, dates, optional file metadata
 - `email_notifications` — reminder history and duplicate-prevention key
-- `settings` — organisation name, notification recipient and toggle
+- `settings` — organisation name, notification recipient, toggle and SMTP sender (password encrypted)
 - `sessions` — server-side session storage
 
 Foreign keys are enabled. Deleting a trainer cascades to their certificates. Categories
@@ -312,8 +322,10 @@ npm.cmd run db:init
   random UUIDs, and stored in `uploads/` **outside** `public/`. They are only served through
   the authenticated `/certificates/:id/file` route.
 - All SQL uses prepared statements with named parameters.
-- Secrets (`SESSION_SECRET`, `SMTP_PASS`, admin bootstrap password) live in `.env`, which is
-  git-ignored. SMTP credentials are never written to the database or rendered in the UI.
+- `SESSION_SECRET` and the admin bootstrap password live in `.env`, which is git-ignored.
+- The SMTP app password can be set in Admin Settings. It is encrypted with AES-256-GCM
+  before being stored (key from `MAIL_ENCRYPTION_KEY`, otherwise `data/.mail-key`) and is
+  never rendered back to the browser. Values from Admin Settings override `.env`.
 
 ### Before deploying to production
 
@@ -355,9 +367,10 @@ data migration and backups), see **`deploy/README.md`**. The turnover checklist 
 - **Server does not start / port in use** — change `PORT` in `.env`, or stop the process
   using the port.
 - **`node:sqlite` not found** — upgrade to Node.js 24+ (26 recommended).
-- **Reminders do not send** — confirm `SMTP_USER`/`SMTP_PASS`, restart, and use the test
-  email. Check that notifications are enabled in Admin Settings. If using Gmail, make sure
-  you created an App Password and not a regular password.
+- **Reminders do not send** — confirm the sender email and app password in
+  **Admin Settings → Email sender (SMTP)** (or `SMTP_USER`/`SMTP_PASS` in `.env`), then use
+  the test email. Check that notifications are enabled in Admin Settings. If using Gmail,
+  make sure you created an App Password and not a regular password.
 - **Login says rate limited** — wait 15 minutes, or restart the development server to clear
   the in-memory limiter.
 - **Upload rejected** — only PDF, JPG, PNG and WEBP up to 5 MB are accepted.

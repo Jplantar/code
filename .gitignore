@@ -10,6 +10,8 @@ node_modules/
 data/*.sqlite
 data/*.sqlite-*
 data/*.db
+# Encryption key for the SMTP app password stored in the database
+data/.mail-key
 uploads/certificates/*
 !uploads/certificates/.gitkeep
 

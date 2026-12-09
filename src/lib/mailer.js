@@ -1,36 +1,44 @@
 'use strict';
 
 const nodemailer = require('nodemailer');
-const config = require('../config');
+const { getSmtpConfig } = require('./mail-settings');
 const { formatDate } = require('./format');
 const { daysUntil } = require('./status');
 
 let transporter = null;
+let transporterKey = '';
+
+function looksLikePlaceholder(value) {
+  return /your-address|your-16-character|replace-with/i.test(String(value || ''));
+}
 
 function isConfigured() {
-  const { user, pass } = config.smtp;
-  return Boolean(
-    user &&
-    pass &&
-    !/your-address|your-16-character|replace-with/i.test(user) &&
-    !/your-16-character|replace-with/i.test(pass)
-  );
+  const { user, pass } = getSmtpConfig();
+  return Boolean(user && pass && !looksLikePlaceholder(user) && !looksLikePlaceholder(pass));
 }
 
 function getTransporter() {
-  if (!isConfigured()) return null;
-  if (!transporter) {
+  const smtp = getSmtpConfig();
+  if (!smtp.user || !smtp.pass || looksLikePlaceholder(smtp.user) || looksLikePlaceholder(smtp.pass)) {
+    return null;
+  }
+
+  // Rebuild the connection pool when the sender settings change in Admin Settings,
+  // so no server restart is required.
+  const signature = [smtp.host, smtp.port, smtp.secure, smtp.user, smtp.pass].join('\u0000');
+  if (!transporter || transporterKey !== signature) {
     transporter = nodemailer.createTransport({
-      host: config.smtp.host,
-      port: config.smtp.port,
-      secure: config.smtp.secure,
-      auth: { user: config.smtp.user, pass: config.smtp.pass },
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      auth: { user: smtp.user, pass: smtp.pass },
       pool: true,
       maxConnections: 2,
       connectionTimeout: 15000,
       greetingTimeout: 15000,
       socketTimeout: 30000
     });
+    transporterKey = signature;
   }
   return transporter;
 }
@@ -45,7 +53,8 @@ function escapeHtml(value) {
 }
 
 function fromAddress() {
-  return `"${config.smtp.fromName.replace(/"/g, '')}" <${config.smtp.user}>`;
+  const smtp = getSmtpConfig();
+  return `"${String(smtp.fromName || '').replace(/"/g, '')}" <${smtp.user}>`;
 }
 
 function reminderContent({ trainerName, categoryName, certificateNumber, expirationDate, trainerEmail }) {
@@ -109,7 +118,7 @@ function reminderContent({ trainerName, categoryName, certificateNumber, expirat
  */
 async function sendReminder(recipient, certificate) {
   const mailer = getTransporter();
-  if (!mailer) return { ok: false, error: 'SMTP is not configured. Set SMTP_USER and SMTP_PASS in .env.' };
+  if (!mailer) return { ok: false, error: 'SMTP is not configured. Set the sender email and app password in Admin Settings.' };
 
   const content = reminderContent({
     trainerName: certificate.full_name,
@@ -137,7 +146,7 @@ async function sendReminder(recipient, certificate) {
 async function sendTestEmail(recipient) {
   const mailer = getTransporter();
   if (!mailer) {
-    return { ok: false, error: 'SMTP is not configured. Set SMTP_USER and SMTP_PASS in .env and restart the server.' };
+    return { ok: false, error: 'SMTP is not configured. Set the sender email and app password in Admin Settings first.' };
   }
 
   try {

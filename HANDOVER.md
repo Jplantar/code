@@ -100,7 +100,8 @@ Use one of these instead:
 Then:
 1. Turn on 2-Step Verification for the sender account.
 2. Create a dedicated App Password (name it `TVET Monitoring`).
-3. Put it only in `.env` → `SMTP_PASS=`. Never chat/email it.
+3. Enter the sender email and App Password in **Admin Settings → Email sender (SMTP)**
+   (encrypted in the database), or set `SMTP_PASS=` in `.env`. Never chat/email it.
 4. Set `ADMIN_NOTIFICATION_EMAIL` to the office inbox that should receive reminders.
 5. Restart the server.
 6. **Test:** Notifications → "Send a test email", then "Run reminder check".
