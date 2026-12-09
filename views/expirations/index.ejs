@@ -1,0 +1,165 @@
+<%- include('partials/head', { pageTitle: 'Expiration Monitoring', bodyClass: 'app-body' }) %>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'expirations' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: 'Expiration Monitoring' }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <div class="breadcrumb-line"><a href="/dashboard">Dashboard</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span>Expiration monitoring</span></div>
+          <h1>Certificate expiration monitoring</h1>
+          <p>Status as of <%= todayLabel %>. Expiring Soon covers certificates ending within three months.</p>
+        </div>
+        <div class="page-heading-actions">
+          <a href="/reports?type=expiring" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-bar-graph me-1"></i> Open reports</a>
+          <a href="/notifications" class="btn btn-primary"><i class="bi bi-envelope-check me-1"></i> Send reminders</a>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="grid-template-columns: repeat(3, minmax(0,1fr))">
+        <a class="stat-card stat-green" href="/expirations?status=active">
+          <div class="stat-top"><span class="stat-icon"><i class="bi bi-patch-check-fill"></i></span><span class="stat-label">Active</span></div>
+          <div class="stat-body"><div class="stat-value"><%= stats.active %></div><div class="stat-hint"><i class="bi bi-check2-circle"></i> Valid certificates</div></div>
+        </a>
+        <a class="stat-card stat-amber" href="/expirations?status=expiring">
+          <div class="stat-top"><span class="stat-icon"><i class="bi bi-hourglass-split"></i></span><span class="stat-label">Expiring Soon</span></div>
+          <div class="stat-body"><div class="stat-value"><%= stats.expiring %></div><div class="stat-hint"><i class="bi bi-clock-history"></i> Renewal action needed</div></div>
+        </a>
+        <a class="stat-card stat-red" href="/expirations?status=expired">
+          <div class="stat-top"><span class="stat-icon"><i class="bi bi-x-octagon-fill"></i></span><span class="stat-label">Expired</span></div>
+          <div class="stat-body"><div class="stat-value"><%= stats.expired %></div><div class="stat-hint"><i class="bi bi-exclamation-circle"></i> Certification lapsed</div></div>
+        </a>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="segmented">
+            <a href="/expirations?status=all" class="<%= status === 'all' ? 'active' : '' %>">All <span class="count"><%= stats.total %></span></a>
+            <a href="/expirations?status=active" class="<%= status === 'active' ? 'active' : '' %>">Active <span class="count"><%= stats.active %></span></a>
+            <a href="/expirations?status=expiring" class="<%= status === 'expiring' ? 'active' : '' %>">Expiring Soon <span class="count"><%= stats.expiring %></span></a>
+            <a href="/expirations?status=expired" class="<%= status === 'expired' ? 'active' : '' %>">Expired <span class="count"><%= stats.expired %></span></a>
+          </div>
+          <span class="muted" style="font-size:11.5px"><i class="bi bi-sort-down me-1"></i>Sorted by expiration date</span>
+        </div>
+
+        <form method="get" action="/expirations" class="filter-bar">
+          <input type="hidden" name="status" value="<%= status %>">
+          <div class="filter-field search-field">
+            <label class="form-label" for="search">Search</label>
+            <div class="filter-search">
+              <i class="bi bi-search"></i>
+              <input type="search" class="form-control" id="search" name="search" value="<%= filters.search || '' %>" placeholder="Trainer, certificate number, category">
+            </div>
+          </div>
+          <div class="filter-field-sm">
+            <label class="form-label" for="category_id">Category</label>
+            <select class="form-select" id="category_id" name="category_id">
+              <option value="">All categories</option>
+              <% categories.forEach(function (category) { %>
+                <option value="<%= category.id %>" <%= String(filters.category_id) === String(category.id) ? 'selected' : '' %>><%= category.name %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="filter-field-sm">
+            <label class="form-label" for="date_from">Expires from</label>
+            <input type="date" class="form-control" id="date_from" name="date_from" value="<%= filters.date_from || '' %>">
+          </div>
+          <div class="filter-field-sm">
+            <label class="form-label" for="date_to">Expires to</label>
+            <input type="date" class="form-control" id="date_to" name="date_to" value="<%= filters.date_to || '' %>">
+          </div>
+          <div class="filter-field-sm">
+            <label class="form-label" for="sort">Sort</label>
+            <select class="form-select" id="sort" name="sort" data-auto-submit>
+              <option value="expiration_asc" <%= sort === 'expiration_asc' ? 'selected' : '' %>>Soonest first</option>
+              <option value="expiration_desc" <%= sort === 'expiration_desc' ? 'selected' : '' %>>Latest first</option>
+              <option value="name" <%= sort === 'name' ? 'selected' : '' %>>Trainer name</option>
+              <option value="category" <%= sort === 'category' ? 'selected' : '' %>>Category</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i> Apply</button>
+            <a href="/expirations?status=<%= status %>" class="btn btn-outline-secondary">Reset</a>
+          </div>
+        </form>
+
+        <% if (certificates.length) { %>
+          <div class="table-responsive">
+            <table class="table-clean">
+              <thead>
+                <tr>
+                  <th>Trainer</th>
+                  <th>Certificate</th>
+                  <th>Category</th>
+                  <th>Issue date</th>
+                  <th>Expiration</th>
+                  <th>Days left</th>
+                  <th>Status</th>
+                  <th class="actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% certificates.forEach(function (certificate) { %>
+                  <tr class="<%= certificate.status === 'expired' ? 'row-expired' : (certificate.status === 'expiring' ? 'row-expiring' : '') %>">
+                    <td>
+                      <div class="user-cell">
+                        <span class="avatar" style="width:32px;height:32px;font-size:11px"><%= initials(certificate.full_name) %></span>
+                        <span>
+                          <a href="/trainers/<%= certificate.trainer_id %>" class="user-name d-block"><%= certificate.full_name %></a>
+                          <span class="user-meta"><i class="bi bi-hash"></i><%= certificate.trainer_code %></span>
+                        </span>
+                      </div>
+                    </td>
+                    <td><a href="/certificates/<%= certificate.id %>" class="table-main"><%= certificate.certificate_number %></a></td>
+                    <td><%= certificate.category_name %></td>
+                    <td><%= formatDate(certificate.issue_date) %></td>
+                    <td>
+                      <span class="table-main"><%= formatDate(certificate.expiration_date) %></span>
+                      <span class="table-sub"><%= expirationHint(certificate.expiration_date) %></span>
+                    </td>
+                    <td>
+                      <span class="num" style="font-weight:650;color: <%= certificate.days_left < 0 ? 'var(--red-700)' : (certificate.status === 'expiring' ? 'var(--amber-700)' : 'var(--text)') %>">
+                        <%= certificate.days_left %>
+                      </span>
+                    </td>
+                    <td><span class="status-badge status-<%= certificate.status %>"><%= statusInfo(certificate.status).label %></span></td>
+                    <td class="actions">
+                      <a href="/certificates/<%= certificate.id %>" class="btn-icon-soft teal" title="View certificate"><i class="bi bi-eye"></i></a>
+                      <a href="/certificates/<%= certificate.id %>/edit" class="btn-icon-soft" title="Edit certificate"><i class="bi bi-pencil-square"></i></a>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <%- include('partials/pagination', { pagination, paginationQuery, baseUrl: '/expirations' }) %>
+        <% } else { %>
+          <div class="table-empty">
+            <div class="empty-icon"><i class="bi <%= status === 'expired' ? 'bi-check2-circle' : 'bi-calendar-check' %>"></i></div>
+            <h3>
+              <%= status === 'expired' ? 'No expired certificates' : (status === 'expiring' ? 'Nothing expiring soon' : (status === 'active' ? 'No active certificates' : 'No certificates found')) %>
+            </h3>
+            <p>
+              <%= status === 'expired'
+                ? 'Every certificate on record is still within its validity period.'
+                : (status === 'expiring'
+                  ? 'No certificates expire within the next three months.'
+                  : 'No certificate records match the current filters.') %>
+            </p>
+            <% if (filters.search || filters.category_id || filters.date_from || filters.date_to) { %>
+              <a href="/expirations?status=<%= status %>" class="btn btn-outline-secondary btn-sm">Clear filters</a>
+            <% } else { %>
+              <a href="/certificates/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add certificate</a>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

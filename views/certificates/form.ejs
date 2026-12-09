@@ -1,0 +1,161 @@
+<%- include('partials/head', { pageTitle: mode === 'create' ? 'Add Certificate' : 'Edit Certificate', bodyClass: 'app-body' }) %>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'certificates' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: mode === 'create' ? 'Add Certificate' : 'Edit Certificate' }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <div class="breadcrumb-line"><a href="/certificates">Certificates</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span><%= mode === 'create' ? 'Add' : 'Edit' %></span></div>
+          <h1><%= mode === 'create' ? 'Add a certificate' : 'Edit certificate' %></h1>
+          <p>Assign the certificate to a trainer, record the validity dates and optionally upload the document.</p>
+        </div>
+        <div class="page-heading-actions">
+          <a href="<%= mode === 'create' ? '/certificates' : '/certificates/' + certificate.id %>" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+        </div>
+      </div>
+
+      <% if (!trainers.length || !categories.length) { %>
+        <div class="banner warning">
+          <span class="banner-icon"><i class="bi bi-exclamation-triangle"></i></span>
+          <div>
+            <h3>Complete the setup first</h3>
+            <p>
+              You need at least one <a href="/trainers/new">trainer</a> and one
+              <a href="/categories/new">certificate category</a> before adding a certificate.
+            </p>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="panel" style="max-width:940px">
+        <div class="panel-header">
+          <div>
+            <h2><i class="bi bi-award-fill"></i> Certificate details</h2>
+            <p class="panel-sub">Fields marked with <span style="color:var(--red-700)">*</span> are required.</p>
+          </div>
+          <% if (mode === 'edit') { %>
+            <span class="status-badge status-<%= certificate.status || 'active' %>"><%= statusInfo(certificate.status || 'active').label %></span>
+          <% } %>
+        </div>
+        <div class="panel-body">
+          <form method="post" action="<%= mode === 'create' ? '/certificates' : '/certificates/' + certificate.id %>" enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <div class="form-section">
+              <div class="form-section-head">
+                <h3><i class="bi bi-person-check"></i> Assignment</h3>
+                <p>Select the trainer and certificate category, then enter the certificate number.</p>
+              </div>
+
+              <div class="form-grid">
+                <div>
+                  <label class="form-label" for="trainer_id">Trainer <span class="req">*</span></label>
+                  <select class="form-select <%= errors.trainer_id ? 'is-invalid' : '' %>" id="trainer_id" name="trainer_id" required>
+                    <option value="">Select a trainer…</option>
+                    <% trainers.forEach(function (trainer) { %>
+                      <option value="<%= trainer.id %>" <%= String(certificate.trainer_id) === String(trainer.id) ? 'selected' : '' %>><%= trainer.full_name %> (<%= trainer.trainer_code %>)</option>
+                    <% }); %>
+                  </select>
+                  <% if (errors.trainer_id) { %><div class="invalid-feedback"><%= errors.trainer_id %></div><% } %>
+                </div>
+
+                <div>
+                  <label class="form-label" for="category_id">Certificate category <span class="req">*</span></label>
+                  <select class="form-select <%= errors.category_id ? 'is-invalid' : '' %>" id="category_id" name="category_id" required>
+                    <option value="">Select a category…</option>
+                    <% categories.forEach(function (category) { %>
+                      <option value="<%= category.id %>" data-validity="<%= category.validity_months || 36 %>" <%= String(certificate.category_id) === String(category.id) ? 'selected' : '' %>><%= category.name %><%= category.code ? ' (' + category.code + ')' : '' %></option>
+                    <% }); %>
+                  </select>
+                  <% if (errors.category_id) { %><div class="invalid-feedback"><%= errors.category_id %></div><% } %>
+                  <div class="form-text">Changing category suggests an expiration date based on its validity period.</div>
+                </div>
+
+                <div class="span-2">
+                  <label class="form-label" for="certificate_number">Certificate number <span class="req">*</span></label>
+                  <input type="text" class="form-control <%= errors.certificate_number ? 'is-invalid' : '' %>" id="certificate_number" name="certificate_number" value="<%= certificate.certificate_number || '' %>" maxlength="100" placeholder="e.g. TVET-2026-00123" required>
+                  <% if (errors.certificate_number) { %><div class="invalid-feedback"><%= errors.certificate_number %></div><% } %>
+                  <div class="form-text">Certificate numbers must be unique across the system.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-head">
+                <h3><i class="bi bi-calendar-range"></i> Validity period</h3>
+                <p>Status is recalculated automatically: expired, expiring within 3 months, or active.</p>
+              </div>
+
+              <div class="form-grid">
+                <div>
+                  <label class="form-label" for="issue_date">Issue date <span class="req">*</span></label>
+                  <input type="date" class="form-control <%= errors.issue_date ? 'is-invalid' : '' %>" id="issue_date" name="issue_date" value="<%= certificate.issue_date ? String(certificate.issue_date).slice(0, 10) : '' %>" required>
+                  <% if (errors.issue_date) { %><div class="invalid-feedback"><%= errors.issue_date %></div><% } %>
+                </div>
+                <div>
+                  <label class="form-label" for="expiration_date">Expiration date <span class="req">*</span></label>
+                  <input type="date" class="form-control <%= errors.expiration_date ? 'is-invalid' : '' %>" id="expiration_date" name="expiration_date" value="<%= certificate.expiration_date ? String(certificate.expiration_date).slice(0, 10) : '' %>" required>
+                  <% if (errors.expiration_date) { %><div class="invalid-feedback"><%= errors.expiration_date %></div><% } %>
+                  <div class="mt-2"><span class="status-preview" id="status-preview"><i class="bi bi-circle"></i> Status appears automatically</span></div>
+                </div>
+                <div class="span-2">
+                  <label class="form-label" for="notes">Notes</label>
+                  <textarea class="form-control <%= errors.notes ? 'is-invalid' : '' %>" id="notes" name="notes" maxlength="1000" rows="3" placeholder="Optional remarks, renewal reference, issuing office, etc."><%= certificate.notes || '' %></textarea>
+                  <% if (errors.notes) { %><div class="invalid-feedback"><%= errors.notes %></div><% } %>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-head">
+                <h3><i class="bi bi-paperclip"></i> Certificate document</h3>
+                <p>Optional. Accepted formats: PDF, JPG, PNG or WEBP up to 5 MB.</p>
+              </div>
+
+              <% if (mode === 'edit' && certificate.file_name) { %>
+                <div class="file-current">
+                  <i class="bi <%= fileIcon(certificate.file_mime, certificate.file_name) %>"></i>
+                  <div style="min-width:0;flex:1">
+                    <div class="fc-name"><%= certificate.file_original_name || certificate.file_name %></div>
+                    <div class="fc-meta"><%= certificate.file_size ? formatBytes(certificate.file_size) : '' %> · Currently uploaded</div>
+                  </div>
+                  <a href="/certificates/<%= certificate.id %>/file" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i> Download</a>
+                </div>
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" name="remove_file" value="1" id="remove_file">
+                  <label class="form-check-label" for="remove_file" style="font-size:12.5px">Remove the existing file when saving</label>
+                </div>
+              <% } %>
+
+              <label class="file-drop" for="certificate_file">
+                <span class="file-icon"><i class="bi bi-cloud-arrow-up"></i></span>
+                <span>
+                  <span class="file-title d-block" data-file-name data-default="<%= mode === 'edit' && certificate.file_name ? 'Replace the certificate file' : 'Choose a certificate file' %>"><%= mode === 'edit' && certificate.file_name ? 'Replace the certificate file' : 'Choose a certificate file' %></span>
+                  <span class="file-hint d-block">PDF, JPG, PNG or WEBP · maximum 5 MB</span>
+                </span>
+                <span class="ms-auto no-print"><span class="btn btn-sm btn-outline-secondary">Browse</span></span>
+                <input type="file" id="certificate_file" name="certificate_file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" data-file-input>
+              </label>
+              <% if (errors.certificate_file) { %><div class="invalid-feedback d-block"><%= errors.certificate_file %></div><% } %>
+            </div>
+
+            <div class="form-actions">
+              <a href="<%= mode === 'create' ? '/certificates' : '/certificates/' + certificate.id %>" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary" <%= (!trainers.length || !categories.length) ? 'disabled' : '' %>>
+                <i class="bi <%= mode === 'create' ? 'bi-plus-lg' : 'bi-check2-circle' %> me-1"></i>
+                <%= mode === 'create' ? 'Save certificate' : 'Save changes' %>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

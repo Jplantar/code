@@ -1,0 +1,100 @@
+<%- include('partials/head', { pageTitle: 'Certificate Categories', bodyClass: 'app-body' }) %>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'categories' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: 'Certificate Categories' }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <div class="breadcrumb-line"><a href="/dashboard">Dashboard</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span>Categories</span></div>
+          <h1>Certificate categories</h1>
+          <p>Define the certificate types used across the certification register and their typical validity period.</p>
+        </div>
+        <div class="page-heading-actions">
+          <a href="/categories/new" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add category</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2><i class="bi bi-tags-fill"></i> All categories</h2>
+            <p class="panel-sub"><%= categories.length %> categor<%= categories.length === 1 ? 'y' : 'ies' %> configured.</p>
+          </div>
+        </div>
+
+        <% if (categories.length) { %>
+          <div class="table-responsive">
+            <table class="table-clean">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Code</th>
+                  <th>Description</th>
+                  <th>Validity</th>
+                  <th>Certificates</th>
+                  <th>Created</th>
+                  <th class="actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% categories.forEach(function (category) { %>
+                  <tr>
+                    <td>
+                      <span class="table-main"><i class="bi bi-tag-fill me-1" style="font-size:11px;color:var(--teal-600)"></i><%= category.name %></span>
+                    </td>
+                    <td>
+                      <% if (category.code) { %><span class="badge-soft blue"><%= category.code %></span><% } else { %><span class="muted">—</span><% } %>
+                    </td>
+                    <td><span class="muted" title="<%= category.description || '' %>"><%= truncate(category.description || '—', 52) %></span></td>
+                    <td><span class="badge-soft gray"><%= category.validity_months %> months</span></td>
+                    <td>
+                      <% if (category.certificate_count > 0) { %>
+                        <a href="/certificates?category_id=<%= category.id %>" class="badge-soft teal"><i class="bi bi-award"></i> <%= category.certificate_count %></a>
+                      <% } else { %>
+                        <span class="badge-soft gray">0</span>
+                      <% } %>
+                    </td>
+                    <td><%= formatDate(category.created_at) %></td>
+                    <td class="actions">
+                      <a href="/categories/<%= category.id %>/edit" class="btn-icon-soft" title="Edit category"><i class="bi bi-pencil-square"></i></a>
+                      <% if (category.certificate_count === 0) { %>
+                        <form method="post" action="/categories/<%= category.id %>/delete" class="d-inline" data-confirm="Delete the category “<%= category.name %>”? This cannot be undone.">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button type="submit" class="btn-icon-soft danger" title="Delete category"><i class="bi bi-trash3"></i></button>
+                        </form>
+                      <% } else { %>
+                        <button type="button" class="btn-icon-soft" disabled title="Cannot delete: certificates are using this category" style="opacity:.45;cursor:not-allowed"><i class="bi bi-trash3"></i></button>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="table-empty">
+            <div class="empty-icon"><i class="bi bi-tags"></i></div>
+            <h3>No certificate categories yet</h3>
+            <p>Create categories such as trainer methodology, technical competency or assessor certification.</p>
+            <a href="/categories/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add first category</a>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="banner info mt-4">
+        <span class="banner-icon"><i class="bi bi-info-circle"></i></span>
+        <div>
+          <h3>How categories are used</h3>
+          <p>Categories classify certificates and drive the suggested expiration date in the certificate form. A category that already has certificates cannot be deleted until those records are reassigned.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

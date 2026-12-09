@@ -1,0 +1,139 @@
+<%- include('partials/head', { pageTitle: 'Certificate Management', bodyClass: 'app-body' }) %>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'certificates' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: 'Certificate Management' }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <div class="breadcrumb-line"><a href="/dashboard">Dashboard</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span>Certificates</span></div>
+          <h1>Certificate register</h1>
+          <p>Add, edit and review trainer certificates. Expiration status is calculated automatically.</p>
+        </div>
+        <div class="page-heading-actions">
+          <a href="/certificates/new" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add certificate</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <form method="get" action="/certificates" class="filter-bar">
+          <div class="filter-field search-field">
+            <label class="form-label" for="search">Search</label>
+            <div class="filter-search">
+              <i class="bi bi-search"></i>
+              <input type="search" class="form-control" id="search" name="search" value="<%= filters.search || '' %>" placeholder="Certificate no., trainer, category or email">
+            </div>
+          </div>
+          <div class="filter-field-sm">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status">
+              <option value="">All statuses</option>
+              <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Active</option>
+              <option value="expiring" <%= filters.status === 'expiring' ? 'selected' : '' %>>Expiring Soon</option>
+              <option value="expired" <%= filters.status === 'expired' ? 'selected' : '' %>>Expired</option>
+            </select>
+          </div>
+          <div class="filter-field-sm">
+            <label class="form-label" for="category_id">Category</label>
+            <select class="form-select" id="category_id" name="category_id">
+              <option value="">All categories</option>
+              <% categories.forEach(function (category) { %>
+                <option value="<%= category.id %>" <%= String(filters.category_id) === String(category.id) ? 'selected' : '' %>><%= category.name %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="filter-field-sm">
+            <label class="form-label" for="sort">Sort</label>
+            <select class="form-select" id="sort" name="sort" data-auto-submit>
+              <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>Newest added</option>
+              <option value="expiration_asc" <%= sort === 'expiration_asc' ? 'selected' : '' %>>Expiration (soonest)</option>
+              <option value="expiration_desc" <%= sort === 'expiration_desc' ? 'selected' : '' %>>Expiration (latest)</option>
+              <option value="name" <%= sort === 'name' ? 'selected' : '' %>>Trainer name</option>
+              <option value="category" <%= sort === 'category' ? 'selected' : '' %>>Category</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i> Filter</button>
+            <% if (filters.search || filters.status || filters.category_id) { %><a href="/certificates" class="btn btn-outline-secondary">Reset</a><% } %>
+          </div>
+        </form>
+
+        <% if (certificates.length) { %>
+          <div class="table-responsive">
+            <table class="table-clean">
+              <thead>
+                <tr>
+                  <th>Certificate</th>
+                  <th>Trainer</th>
+                  <th>Issue date</th>
+                  <th>Expiration</th>
+                  <th>Status</th>
+                  <th>File</th>
+                  <th class="actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% certificates.forEach(function (certificate) { %>
+                  <tr class="<%= certificate.status === 'expired' ? 'row-expired' : (certificate.status === 'expiring' ? 'row-expiring' : '') %>">
+                    <td>
+                      <a href="/certificates/<%= certificate.id %>" class="table-main"><%= certificate.certificate_number %></a>
+                      <span class="table-sub"><%= certificate.category_name %></span>
+                    </td>
+                    <td>
+                      <div class="user-cell">
+                        <span class="avatar" style="width:32px;height:32px;font-size:11px"><%= initials(certificate.full_name) %></span>
+                        <span>
+                          <a href="/trainers/<%= certificate.trainer_id %>" class="user-name d-block"><%= certificate.full_name %></a>
+                          <span class="user-meta"><i class="bi bi-hash"></i><%= certificate.trainer_code %></span>
+                        </span>
+                      </div>
+                    </td>
+                    <td><%= formatDate(certificate.issue_date) %></td>
+                    <td>
+                      <span class="table-main"><%= formatDate(certificate.expiration_date) %></span>
+                      <span class="table-sub"><%= expirationHint(certificate.expiration_date) %></span>
+                    </td>
+                    <td><span class="status-badge status-<%= certificate.status %>"><%= statusInfo(certificate.status).label %></span></td>
+                    <td>
+                      <% if (certificate.file_name) { %>
+                        <a href="/certificates/<%= certificate.id %>/file" class="btn-icon-soft teal" title="Download <%= certificate.file_original_name || 'certificate file' %>"><i class="bi <%= fileIcon(certificate.file_mime, certificate.file_name) %>"></i></a>
+                      <% } else { %>
+                        <span class="muted" style="font-size:11.5px">None</span>
+                      <% } %>
+                    </td>
+                    <td class="actions">
+                      <a href="/certificates/<%= certificate.id %>" class="btn-icon-soft teal" title="View certificate"><i class="bi bi-eye"></i></a>
+                      <a href="/certificates/<%= certificate.id %>/edit" class="btn-icon-soft" title="Edit certificate"><i class="bi bi-pencil-square"></i></a>
+                      <form method="post" action="/certificates/<%= certificate.id %>/delete" class="d-inline" data-confirm="Delete certificate <%= certificate.certificate_number %> for <%= certificate.full_name %>? This cannot be undone.">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button type="submit" class="btn-icon-soft danger" title="Delete certificate"><i class="bi bi-trash3"></i></button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <%- include('partials/pagination', { pagination, paginationQuery, baseUrl: '/certificates' }) %>
+        <% } else { %>
+          <div class="table-empty">
+            <div class="empty-icon"><i class="bi bi-award"></i></div>
+            <h3><%= filters.search || filters.status || filters.category_id ? 'No certificates match your filters' : 'No certificates registered yet' %></h3>
+            <p><%= filters.search || filters.status || filters.category_id ? 'Adjust or clear the filters to see more records.' : 'Add the first certificate to begin automated expiration monitoring.' %></p>
+            <% if (filters.search || filters.status || filters.category_id) { %>
+              <a href="/certificates" class="btn btn-outline-secondary btn-sm">Clear filters</a>
+            <% } else { %>
+              <a href="/certificates/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add certificate</a>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

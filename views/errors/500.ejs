@@ -1,0 +1,24 @@
+<%- include('partials/head', { pageTitle: pageTitle || 'Unexpected error', bodyClass: 'login-body' }) %>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 20% 10%, rgba(253,200,0,.18), transparent 42%), linear-gradient(150deg,#002147,#002e63);">
+  <div class="login-card" style="max-width:500px;text-align:center">
+    <div class="mb-4 d-flex flex-column align-items-center gap-2">
+      <img src="/img/tesda-logo.png" alt="TESDA" class="brand-logo-img" style="height:38px">
+      <span class="brand-caption" style="color:var(--muted)">Trainer Certification Monitoring</span>
+    </div>
+    <div style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;margin:0 auto 16px;background:var(--red-50);color:var(--red-700);font-size:28px">
+      <i class="bi bi-exclamation-octagon-fill"></i>
+    </div>
+    <div style="font-size:44px;font-weight:800;line-height:1;color:var(--navy-900);letter-spacing:-.04em"><%= typeof status !== 'undefined' ? status : 500 %></div>
+    <h2 class="mt-2" style="font-size:18px"><%= pageTitle || 'Unexpected error' %></h2>
+    <p class="muted" style="font-size:13px"><%= typeof message !== 'undefined' && message ? message : 'An unexpected error occurred. Please try again.' %></p>
+    <div class="d-grid gap-2 mt-4">
+      <% if (typeof admin !== 'undefined' && admin) { %>
+        <a href="/dashboard" class="btn btn-primary"><i class="bi bi-grid-1x2 me-1"></i> Back to dashboard</a>
+      <% } else { %>
+        <a href="/login" class="btn btn-primary"><i class="bi bi-box-arrow-in-right me-1"></i> Go to login</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<%- include('partials/head', { pageTitle: 'Dashboard', bodyClass: 'app-body' }) %>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'dashboard' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: 'Dashboard' }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <h1><%= greeting %>, <%= admin.full_name.split(' ')[0] %></h1>
+          <p>Here is the current picture of trainer certifications across your institution.</p>
+        </div>
+        <div class="page-heading-actions">
+          <a href="/trainers/new" class="btn btn-outline-secondary"><i class="bi bi-person-plus me-1"></i> Register trainer</a>
+          <a href="/certificates/new" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add certificate</a>
+        </div>
+      </div>
+
+      <% if (!smtpConfigured) { %>
+        <div class="banner warning">
+          <span class="banner-icon"><i class="bi bi-envelope-exclamation"></i></span>
+          <div>
+            <h3>Email reminders are not configured yet</h3>
+            <p>Add your Gmail SMTP address and app password to <span class="code-inline">.env</span> to enable automatic expiration reminders. No emails will be sent until this is done.</p>
+          </div>
+          <div class="banner-actions"><a href="/notifications" class="btn btn-sm btn-outline-secondary">Setup guide</a></div>
+        </div>
+      <% } else if (!notificationsEnabled) { %>
+        <div class="banner info">
+          <span class="banner-icon"><i class="bi bi-pause-circle"></i></span>
+          <div>
+            <h3>Email notifications are paused</h3>
+            <p>SMTP is configured, but automated reminders are currently disabled in Admin Settings.</p>
+          </div>
+          <div class="banner-actions"><a href="/settings" class="btn btn-sm btn-outline-secondary">Open settings</a></div>
+        </div>
+      <% } %>
+
+      <div class="stats-grid">
+        <a class="stat-card stat-blue" href="/trainers">
+          <div class="stat-top">
+            <span class="stat-icon"><i class="bi bi-people-fill"></i></span>
+            <span class="stat-label">Registered Trainers</span>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value"><%= trainers %></div>
+            <div class="stat-hint"><i class="bi bi-arrow-right"></i> View trainer directory</div>
+          </div>
+        </a>
+
+        <a class="stat-card stat-teal" href="/certificates">
+          <div class="stat-top">
+            <span class="stat-icon"><i class="bi bi-award-fill"></i></span>
+            <span class="stat-label">Total Certificates</span>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value"><%= stats.total %></div>
+            <div class="stat-hint"><i class="bi bi-collection"></i> Across <%= categories %> categories</div>
+          </div>
+        </a>
+
+        <a class="stat-card stat-green" href="/expirations?status=active">
+          <div class="stat-top">
+            <span class="stat-icon"><i class="bi bi-patch-check-fill"></i></span>
+            <span class="stat-label">Active</span>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value"><%= stats.active %></div>
+            <div class="stat-hint"><i class="bi bi-check2-circle"></i> Currently valid</div>
+          </div>
+        </a>
+
+        <a class="stat-card stat-amber" href="/expirations?status=expiring">
+          <div class="stat-top">
+            <span class="stat-icon"><i class="bi bi-hourglass-split"></i></span>
+            <span class="stat-label">Expiring Soon</span>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value"><%= stats.expiring %></div>
+            <div class="stat-hint"><i class="bi bi-clock-history"></i> Within the next 3 months</div>
+          </div>
+        </a>
+
+        <a class="stat-card stat-red" href="/expirations?status=expired">
+          <div class="stat-top">
+            <span class="stat-icon"><i class="bi bi-x-octagon-fill"></i></span>
+            <span class="stat-label">Expired</span>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value"><%= stats.expired %></div>
+            <div class="stat-hint"><i class="bi bi-exclamation-circle"></i> Requires renewal</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="dashboard-grid mb-4">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2><i class="bi bi-pie-chart-fill"></i> Certificate status overview</h2>
+              <p class="panel-sub">Status is calculated automatically from expiration dates.</p>
+            </div>
+            <a href="/expirations" class="btn btn-sm btn-outline-secondary">Monitor</a>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap">
+              <canvas id="statusChart" aria-label="Certificate status chart" role="img"></canvas>
+            </div>
+            <div class="chart-legend justify-content-center">
+              <span><span class="chart-dot" style="background:#0f9d76"></span>Active <strong class="ms-1 text-navy"><%= stats.active %></strong></span>
+              <span><span class="chart-dot" style="background:#e8a317"></span>Expiring Soon <strong class="ms-1 text-navy"><%= stats.expiring %></strong></span>
+              <span><span class="chart-dot" style="background:#d64550"></span>Expired <strong class="ms-1 text-navy"><%= stats.expired %></strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2><i class="bi bi-bar-chart-fill"></i> Upcoming expirations</h2>
+              <p class="panel-sub">Certificates expiring in the next six months.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap">
+              <canvas id="monthlyChart" aria-label="Monthly expiration chart" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid mb-4">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2><i class="bi bi-person-plus-fill"></i> Recently registered trainers</h2>
+              <p class="panel-sub">The latest trainer records added to the system.</p>
+            </div>
+            <a href="/trainers" class="btn btn-sm btn-outline-secondary">View all</a>
+          </div>
+          <div class="panel-body tight">
+            <% if (recentTrainers.length) { %>
+              <div class="table-responsive">
+                <table class="table-clean">
+                  <thead>
+                    <tr>
+                      <th>Trainer</th>
+                      <th>Contact</th>
+                      <th>Certificates</th>
+                      <th>Registered</th>
+                      <th class="actions">View</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% recentTrainers.forEach(function (trainer) { %>
+                      <tr>
+                        <td>
+                          <div class="user-cell">
+                            <span class="avatar"><%= initials(trainer.full_name) %></span>
+                            <span>
+                              <span class="user-name d-block"><%= trainer.full_name %></span>
+                              <span class="user-meta"><i class="bi bi-hash"></i><%= trainer.trainer_code %></span>
+                            </span>
+                          </div>
+                        </td>
+                        <td>
+                          <div><%= trainer.contact_number %></div>
+                          <span class="table-sub"><%= trainer.email %></span>
+                        </td>
+                        <td><span class="badge-soft teal"><i class="bi bi-award"></i> <%= trainer.certificate_count %></span></td>
+                        <td><%= formatDate(trainer.created_at) %></td>
+                        <td class="actions">
+                          <a href="/trainers/<%= trainer.id %>" class="btn-icon-soft teal" title="View trainer"><i class="bi bi-arrow-up-right-circle"></i></a>
+                        </td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="empty-state">
+                <div class="empty-icon"><i class="bi bi-people"></i></div>
+                <h3>No trainers registered yet</h3>
+                <p>Register your first trainer to begin monitoring certifications.</p>
+                <a href="/trainers/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Register trainer</a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2><i class="bi bi-bell-fill"></i> Upcoming expiration alerts</h2>
+              <p class="panel-sub">Act before these certificates lapse.</p>
+            </div>
+            <a href="/expirations?status=expiring" class="btn btn-sm btn-outline-secondary">All</a>
+          </div>
+          <div class="panel-body tight">
+            <% if (upcoming.length) { %>
+              <div class="expiry-list">
+                <% upcoming.forEach(function (certificate) {
+                  const expiryDate = new Date(certificate.expiration_date + 'T00:00:00');
+                  const day = expiryDate.getDate();
+                  const month = expiryDate.toLocaleDateString('en-GB', { month: 'short' });
+                  const chipClass = certificate.status === 'expired' ? 'gone' : (certificate.status === 'expiring' ? 'soon' : '');
+                %>
+                  <a class="expiry-item" href="/certificates/<%= certificate.id %>">
+                    <span class="expiry-date-chip <%= chipClass %>"><span class="day"><%= day %></span><span class="month"><%= month %></span></span>
+                    <span class="expiry-info">
+                      <span class="name d-block"><%= certificate.full_name %></span>
+                      <span class="meta d-block"><%= certificate.category_name %> · <%= certificate.certificate_number %></span>
+                    </span>
+                    <span class="expiry-side">
+                      <span class="status-badge status-<%= certificate.status %>"><%= statusInfo(certificate.status).label %></span>
+                      <span class="days <%= certificate.status === 'expired' ? 'gone' : 'soon' %>"><%= expirationHint(certificate.expiration_date) %></span>
+                    </span>
+                  </a>
+                <% }); %>
+              </div>
+            <% } else { %>
+              <div class="empty-state">
+                <div class="empty-icon"><i class="bi bi-calendar-check"></i></div>
+                <h3>Nothing expiring soon</h3>
+                <p>No certificate is due to expire within the next three months.</p>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid equal">
+        <div class="panel">
+          <div class="panel-header">
+            <h2><i class="bi bi-tags-fill"></i> Certificates by category</h2>
+            <a href="/categories" class="btn btn-sm btn-outline-secondary">Manage</a>
+          </div>
+          <div class="panel-body">
+            <% if (chartData.categories.labels.length) { %>
+              <% chartData.categories.labels.forEach(function (label, index) {
+                const value = chartData.categories.values[index];
+                const percent = stats.total > 0 ? Math.round((value / stats.total) * 100) : 0;
+              %>
+                <div class="category-progress">
+                  <div class="cp-head">
+                    <span class="cp-name"><%= label %></span>
+                    <span class="cp-count"><%= value %> · <%= percent %>%</span>
+                  </div>
+                  <div class="progress" role="progressbar" aria-valuenow="<%= percent %>" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width: <%= Math.max(percent, value > 0 ? 3 : 0) %>%"></div>
+                  </div>
+                </div>
+              <% }); %>
+            <% } else { %>
+              <div class="empty-state py-3">
+                <div class="empty-icon"><i class="bi bi-tags"></i></div>
+                <h3>No categories yet</h3>
+                <p>Create certificate categories to organise your records.</p>
+                <a href="/categories/new" class="btn btn-primary btn-sm">Add category</a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2><i class="bi bi-envelope-check-fill"></i> Recent email notifications</h2>
+            <a href="/notifications" class="btn btn-sm btn-outline-secondary">History</a>
+          </div>
+          <div class="panel-body tight">
+            <% if (recentNotifications.length) { %>
+              <div class="table-responsive">
+                <table class="table-clean">
+                  <thead><tr><th>Trainer</th><th>Certificate</th><th>Status</th><th>Sent</th></tr></thead>
+                  <tbody>
+                    <% recentNotifications.forEach(function (notification) { %>
+                      <tr>
+                        <td>
+                          <span class="table-main"><%= notification.full_name %></span>
+                          <span class="table-sub"><%= notification.category_name %></span>
+                        </td>
+                        <td><%= notification.certificate_number %></td>
+                        <td>
+                          <span class="badge-soft <%= notification.status === 'sent' ? 'green' : 'red' %>">
+                            <i class="bi <%= notification.status === 'sent' ? 'bi-check2' : 'bi-x' %>"></i> <%= notification.status %>
+                          </span>
+                        </td>
+                        <td><%= notification.sent_at ? formatDate(notification.sent_at) : '—' %></td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="empty-state">
+                <div class="empty-icon"><i class="bi bi-envelope"></i></div>
+                <h3>No notifications sent yet</h3>
+                <p>Reminder emails will appear here once the daily check runs or you trigger it manually.</p>
+                <a href="/notifications" class="btn btn-outline-secondary btn-sm">Open notifications</a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4" style="font-size:11.5px;color:var(--muted-light)">
+        Notification recipient: <strong><%= recipient || 'Not configured' %></strong> ·
+        <%= notifications.total %> notification(s) recorded
+      </div>
+    </main>
+  </div>
+</div>
+
+<script type="application/json" id="dashboard-chart-data"><%- json(chartData) %></script>
+<script src="/vendor/chartjs/chart.umd.js"></script>
+<script src="/js/charts.js"></script>
+<%- include('partials/foot') %>

@@ -1,0 +1,75 @@
+<%- include('partials/head', { pageTitle: mode === 'create' ? 'Add Certificate Category' : 'Edit Certificate Category', bodyClass: 'app-body' }) %>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'categories' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: mode === 'create' ? 'Add Category' : 'Edit Category' }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <div class="breadcrumb-line"><a href="/categories">Categories</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span><%= mode === 'create' ? 'Add' : 'Edit' %></span></div>
+          <h1><%= mode === 'create' ? 'Add a certificate category' : 'Edit certificate category' %></h1>
+          <p>Categories group certificates and provide a default validity period.</p>
+        </div>
+        <div class="page-heading-actions">
+          <a href="/categories" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+        </div>
+      </div>
+
+      <div class="panel" style="max-width:760px">
+        <div class="panel-header">
+          <div>
+            <h2><i class="bi bi-tags-fill"></i> Category details</h2>
+            <p class="panel-sub">Fields marked with <span style="color:var(--red-700)">*</span> are required.</p>
+          </div>
+          <% if (mode === 'edit' && category.certificate_count > 0) { %>
+            <span class="badge-soft amber"><i class="bi bi-award"></i> <%= category.certificate_count %> in use</span>
+          <% } %>
+        </div>
+        <div class="panel-body">
+          <form method="post" action="<%= mode === 'create' ? '/categories' : '/categories/' + category.id %>" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <div class="form-grid">
+              <div class="span-2">
+                <label class="form-label" for="name">Category name <span class="req">*</span></label>
+                <input type="text" class="form-control <%= errors.name ? 'is-invalid' : '' %>" id="name" name="name" value="<%= category.name || '' %>" maxlength="100" placeholder="e.g. TVET Trainer Methodology" required>
+                <% if (errors.name) { %><div class="invalid-feedback"><%= errors.name %></div><% } %>
+              </div>
+
+              <div>
+                <label class="form-label" for="code">Category code</label>
+                <input type="text" class="form-control <%= errors.code ? 'is-invalid' : '' %>" id="code" name="code" value="<%= category.code || '' %>" maxlength="20" placeholder="e.g. TTM" style="text-transform:uppercase">
+                <% if (errors.code) { %><div class="invalid-feedback"><%= errors.code %></div><% } %>
+                <div class="form-text">Short reference code. Optional, but must be unique.</div>
+              </div>
+
+              <div>
+                <label class="form-label" for="validity_months">Default validity (months) <span class="req">*</span></label>
+                <input type="number" class="form-control <%= errors.validity_months ? 'is-invalid' : '' %>" id="validity_months" name="validity_months" value="<%= category.validity_months || 36 %>" min="1" max="120" step="1" required>
+                <% if (errors.validity_months) { %><div class="invalid-feedback"><%= errors.validity_months %></div><% } %>
+                <div class="form-text">Used to suggest the expiration date when adding a certificate.</div>
+              </div>
+
+              <div class="span-2">
+                <label class="form-label" for="description">Description</label>
+                <textarea class="form-control <%= errors.description ? 'is-invalid' : '' %>" id="description" name="description" maxlength="500" rows="3" placeholder="Describe what this certificate category covers"><%= category.description || '' %></textarea>
+                <% if (errors.description) { %><div class="invalid-feedback"><%= errors.description %></div><% } %>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <a href="/categories" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary"><i class="bi <%= mode === 'create' ? 'bi-plus-lg' : 'bi-check2-circle' %> me-1"></i> <%= mode === 'create' ? 'Create category' : 'Save changes' %></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

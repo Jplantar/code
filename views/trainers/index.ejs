@@ -1,0 +1,133 @@
+<%- include('partials/head', { pageTitle: 'Trainer Registration', bodyClass: 'app-body' }) %>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'trainers' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: 'Trainer Registration' }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <div class="breadcrumb-line"><a href="/dashboard">Dashboard</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span>Trainers</span></div>
+          <h1>Registered trainers</h1>
+          <p>Manage trainer profiles, contact details and certification records.</p>
+        </div>
+        <div class="page-heading-actions">
+          <a href="/trainers/new" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Register trainer</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <form method="get" action="/trainers" class="filter-bar">
+          <div class="filter-field search-field">
+            <label class="form-label" for="search">Search trainers</label>
+            <div class="filter-search">
+              <i class="bi bi-search"></i>
+              <input type="search" class="form-control" id="search" name="search" value="<%= filters.search || '' %>" placeholder="Name, trainer ID, email or phone">
+            </div>
+          </div>
+          <div class="filter-field-sm">
+            <label class="form-label" for="sort">Sort by</label>
+            <select class="form-select" id="sort" name="sort" data-auto-submit>
+              <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>Recently registered</option>
+              <option value="name" <%= sort === 'name' ? 'selected' : '' %>>Name (A–Z)</option>
+              <option value="oldest" <%= sort === 'oldest' ? 'selected' : '' %>>Oldest first</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i> Filter</button>
+            <% if (filters.search) { %><a href="/trainers" class="btn btn-outline-secondary">Reset</a><% } %>
+          </div>
+        </form>
+
+        <% if (trainers.length) { %>
+          <div class="table-responsive">
+            <table class="table-clean">
+              <thead>
+                <tr>
+                  <th>Trainer</th>
+                  <th>Contact details</th>
+                  <th>Address</th>
+                  <th>Certificates</th>
+                  <th>Next expiration</th>
+                  <th>Registered</th>
+                  <th class="actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% trainers.forEach(function (trainer) {
+                  let statusBadge = '<span class="badge-soft gray"><i class="bi bi-dash-circle"></i> No certificates</span>';
+                  if (trainer.expired_count > 0) {
+                    statusBadge = '<span class="badge-soft red"><i class="bi bi-x-octagon"></i> ' + trainer.expired_count + ' expired</span>';
+                  } else if (trainer.expiring_count > 0) {
+                    statusBadge = '<span class="badge-soft amber"><i class="bi bi-hourglass-split"></i> ' + trainer.expiring_count + ' expiring</span>';
+                  } else if (trainer.certificate_count > 0) {
+                    statusBadge = '<span class="badge-soft green"><i class="bi bi-patch-check"></i> All active</span>';
+                  }
+                %>
+                  <tr>
+                    <td>
+                      <div class="user-cell">
+                        <span class="avatar"><%= initials(trainer.full_name) %></span>
+                        <span>
+                          <a href="/trainers/<%= trainer.id %>" class="user-name d-block"><%= trainer.full_name %></a>
+                          <span class="user-meta"><i class="bi bi-hash"></i><%= trainer.trainer_code %></span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div><i class="bi bi-telephone me-1" style="font-size:11px;color:var(--muted)"></i><%= trainer.contact_number %></div>
+                      <span class="table-sub"><i class="bi bi-envelope me-1" style="font-size:10px"></i><%= trainer.email %></span>
+                    </td>
+                    <td>
+                      <span title="<%= trainer.address || '' %>"><%= truncate(trainer.address || '—', 38) %></span>
+                    </td>
+                    <td>
+                      <div class="inline-group">
+                        <span class="badge-soft teal"><i class="bi bi-award"></i> <%= trainer.certificate_count %></span>
+                        <%- statusBadge %>
+                      </div>
+                    </td>
+                    <td>
+                      <% if (trainer.next_expiration) { %>
+                        <span class="table-main"><%= formatDate(trainer.next_expiration) %></span>
+                        <span class="table-sub"><%= expirationHint(trainer.next_expiration) %></span>
+                      <% } else { %>
+                        <span class="muted">—</span>
+                      <% } %>
+                    </td>
+                    <td><%= formatDate(trainer.created_at) %></td>
+                    <td class="actions">
+                      <a href="/trainers/<%= trainer.id %>" class="btn-icon-soft teal" title="View trainer"><i class="bi bi-eye"></i></a>
+                      <a href="/trainers/<%= trainer.id %>/edit" class="btn-icon-soft" title="Edit trainer"><i class="bi bi-pencil-square"></i></a>
+                      <form method="post" action="/trainers/<%= trainer.id %>/delete" class="d-inline" data-confirm="Delete <%= trainer.full_name %>? This will also delete <%= trainer.certificate_count %> certificate record(s) and uploaded files. This action cannot be undone.">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button type="submit" class="btn-icon-soft danger" title="Delete trainer"><i class="bi bi-trash3"></i></button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <%- include('partials/pagination', { pagination, paginationQuery, baseUrl: '/trainers' }) %>
+        <% } else { %>
+          <div class="table-empty">
+            <div class="empty-icon"><i class="bi bi-people"></i></div>
+            <h3><%= filters.search ? 'No trainers match your search' : 'No trainers registered yet' %></h3>
+            <p><%= filters.search ? 'Try a different name, trainer ID, email address or phone number.' : 'Register your first trainer to start building the certification register.' %></p>
+            <% if (filters.search) { %>
+              <a href="/trainers" class="btn btn-outline-secondary btn-sm">Clear search</a>
+            <% } else { %>
+              <a href="/trainers/new" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i> Register trainer</a>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

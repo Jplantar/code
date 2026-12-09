@@ -1,0 +1,190 @@
+<%- include('partials/head', { pageTitle: 'Admin Settings', bodyClass: 'app-body' }) %>
+<%
+  const v = {
+    full_name: values.full_name !== undefined ? values.full_name : admin.full_name,
+    email: values.email !== undefined ? values.email : admin.email,
+    username: values.username !== undefined ? values.username : admin.username,
+    org_name: values.org_name !== undefined ? values.org_name : (settings.org_name || ''),
+    notification_email: values.notification_email !== undefined ? values.notification_email : (settings.notification_email || ''),
+    notifications_enabled: values.notifications_enabled !== undefined ? values.notifications_enabled : (settings.notifications_enabled || '1')
+  };
+%>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'settings' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: 'Admin Settings' }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <div class="breadcrumb-line"><a href="/dashboard">Dashboard</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span>Settings</span></div>
+          <h1>Administrator settings</h1>
+          <p>Manage your admin account, organisation name, notification recipient and password.</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="stack-12" style="display:flex;flex-direction:column;gap:20px">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2><i class="bi bi-person-gear"></i> Account &amp; organisation</h2>
+                <p class="panel-sub">These details identify the administrator and branding shown across the system.</p>
+              </div>
+              <span class="badge-soft blue"><i class="bi bi-shield-lock"></i> Admin</span>
+            </div>
+            <div class="panel-body">
+              <form method="post" action="/settings/profile" novalidate>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                <div class="form-section-head">
+                  <h3><i class="bi bi-person"></i> Administrator account</h3>
+                  <p>Login credentials and display name.</p>
+                </div>
+
+                <div class="form-grid">
+                  <div class="span-2">
+                    <label class="form-label" for="full_name">Full name <span class="req">*</span></label>
+                    <input type="text" class="form-control <%= errors.full_name ? 'is-invalid' : '' %>" id="full_name" name="full_name" value="<%= v.full_name %>" maxlength="120" required>
+                    <% if (errors.full_name) { %><div class="invalid-feedback"><%= errors.full_name %></div><% } %>
+                  </div>
+                  <div>
+                    <label class="form-label" for="email">Email address <span class="req">*</span></label>
+                    <input type="email" class="form-control <%= errors.email ? 'is-invalid' : '' %>" id="email" name="email" value="<%= v.email %>" maxlength="150" required>
+                    <% if (errors.email) { %><div class="invalid-feedback"><%= errors.email %></div><% } %>
+                  </div>
+                  <div>
+                    <label class="form-label" for="username">Username <span class="req">*</span></label>
+                    <input type="text" class="form-control <%= errors.username ? 'is-invalid' : '' %>" id="username" name="username" value="<%= v.username %>" maxlength="50" required>
+                    <% if (errors.username) { %><div class="invalid-feedback"><%= errors.username %></div><% } %>
+                  </div>
+                </div>
+
+                <div class="form-section">
+                  <div class="form-section-head">
+                    <h3><i class="bi bi-building"></i> Organisation &amp; notifications</h3>
+                    <p>Branding and where certificate reminders are delivered.</p>
+                  </div>
+                  <div class="form-grid">
+                    <div class="span-2">
+                      <label class="form-label" for="org_name">Organisation / system name <span class="req">*</span></label>
+                      <input type="text" class="form-control <%= errors.org_name ? 'is-invalid' : '' %>" id="org_name" name="org_name" value="<%= v.org_name %>" maxlength="150" required>
+                      <% if (errors.org_name) { %><div class="invalid-feedback"><%= errors.org_name %></div><% } %>
+                    </div>
+                    <div>
+                      <label class="form-label" for="notification_email">Reminder recipient email</label>
+                      <input type="email" class="form-control <%= errors.notification_email ? 'is-invalid' : '' %>" id="notification_email" name="notification_email" value="<%= v.notification_email %>" maxlength="150" placeholder="Leave blank to use the configured default">
+                      <% if (errors.notification_email) { %><div class="invalid-feedback"><%= errors.notification_email %></div><% } %>
+                      <div class="form-text">Where expiration reminder emails are sent.</div>
+                    </div>
+                    <div>
+                      <label class="form-label" for="notifications_enabled">Automated reminders</label>
+                      <select class="form-select" id="notifications_enabled" name="notifications_enabled">
+                        <option value="1" <%= v.notifications_enabled === '1' ? 'selected' : '' %>>Enabled</option>
+                        <option value="0" <%= v.notifications_enabled === '0' ? 'selected' : '' %>>Paused</option>
+                      </select>
+                      <div class="form-text">Pausing stops scheduled and manual reminder emails.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i> Save settings</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="bi bi-key-fill"></i> Change password</h2>
+            </div>
+            <div class="panel-body">
+              <form method="post" action="/settings/password" novalidate>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="form-grid">
+                  <div class="span-2">
+                    <label class="form-label" for="current_password">Current password <span class="req">*</span></label>
+                    <input type="password" class="form-control <%= errors.current_password ? 'is-invalid' : '' %>" id="current_password" name="current_password" autocomplete="current-password" required>
+                    <% if (errors.current_password) { %><div class="invalid-feedback"><%= errors.current_password %></div><% } %>
+                  </div>
+                  <div>
+                    <label class="form-label" for="new_password">New password <span class="req">*</span></label>
+                    <input type="password" class="form-control <%= errors.new_password ? 'is-invalid' : '' %>" id="new_password" name="new_password" autocomplete="new-password" minlength="10" required>
+                    <% if (errors.new_password) { %><div class="invalid-feedback"><%= errors.new_password %></div><% } %>
+                    <div class="form-text">At least 10 characters.</div>
+                  </div>
+                  <div>
+                    <label class="form-label" for="confirm_password">Confirm new password <span class="req">*</span></label>
+                    <input type="password" class="form-control <%= errors.confirm_password ? 'is-invalid' : '' %>" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
+                    <% if (errors.confirm_password) { %><div class="invalid-feedback"><%= errors.confirm_password %></div><% } %>
+                    <div class="form-text">Re-enter the new password.</div>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary"><i class="bi bi-shield-check me-1"></i> Update password</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-side">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="bi bi-hdd-network-fill"></i> SMTP configuration</h2>
+              <span class="status-indicator <%= smtpConfigured ? 'on' : 'off' %>"><span class="dot"></span><%= smtpConfigured ? 'Ready' : 'Missing' %></span>
+            </div>
+            <div class="panel-body">
+              <div class="kv-list">
+                <div class="kv-row"><span class="k">Host</span><span class="v mono"><%= smtp.host %>:<%= smtp.port %></span></div>
+                <div class="kv-row"><span class="k">Encryption</span><span class="v"><%= smtp.secure ? 'SSL/TLS' : 'STARTTLS' %></span></div>
+                <div class="kv-row"><span class="k">Sender</span><span class="v"><%= smtp.user || 'Not set' %></span></div>
+                <div class="kv-row"><span class="k">App password</span><span class="v"><%= smtpConfigured ? 'Configured (hidden)' : 'Not set' %></span></div>
+              </div>
+              <div class="banner info" style="margin:14px 0 0">
+                <span class="banner-icon"><i class="bi bi-info-circle"></i></span>
+                <div>
+                  <h3>Managed by environment variables</h3>
+                  <p>Edit <span class="code-inline">SMTP_USER</span> and <span class="code-inline">SMTP_PASS</span> in <span class="code-inline">.env</span>, then restart the server. Test delivery from the Gmail Notifications page.</p>
+                </div>
+              </div>
+              <a href="/notifications" class="btn btn-outline-secondary btn-sm w-100 mt-3"><i class="bi bi-envelope-paper me-1"></i> Open notification centre</a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2><i class="bi bi-cpu-fill"></i> System information</h2></div>
+            <div class="panel-body">
+              <div class="kv-list">
+                <div class="kv-row"><span class="k">Application</span><span class="v">TVET Certification Monitoring</span></div>
+                <div class="kv-row"><span class="k">Database</span><span class="v">SQLite (server-side)</span></div>
+                <div class="kv-row"><span class="k">Password hashing</span><span class="v">bcrypt (12 rounds)</span></div>
+                <div class="kv-row"><span class="k">Upload limit</span><span class="v"><%= formatBytes(uploadLimit) %></span></div>
+                <div class="kv-row"><span class="k">Reminder scheduler</span><span class="v"><%= schedulerEnabled ? 'Daily at ' + schedulerTime : 'Disabled' %></span></div>
+                <div class="kv-row"><span class="k">Session store</span><span class="v">SQLite-backed</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2><i class="bi bi-person-badge-fill"></i> Session</h2></div>
+            <div class="panel-body">
+              <div class="kv-row" style="border:0;padding-top:0"><span class="k">Signed in as</span><span class="v"><%= admin.email %></span></div>
+              <div class="kv-row" style="border:0"><span class="k">Last login</span><span class="v"><%= admin.last_login_at ? formatDateTime(admin.last_login_at) : 'First session' %></span></div>
+              <form method="post" action="/logout" class="mt-2">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100"><i class="bi bi-box-arrow-left me-1"></i> Sign out</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

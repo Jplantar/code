@@ -1,0 +1,271 @@
+<%- include('partials/head', { pageTitle: 'Gmail Notifications', bodyClass: 'app-body' }) %>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'notifications' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: 'Gmail Notifications' }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <div class="breadcrumb-line"><a href="/dashboard">Dashboard</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span>Notifications</span></div>
+          <h1>Gmail notification centre</h1>
+          <p>Automated reminders are sent three months before a certificate expires. Each certificate is notified once per expiration period.</p>
+        </div>
+        <div class="page-heading-actions">
+          <a href="/settings" class="btn btn-outline-secondary"><i class="bi bi-gear me-1"></i> Notification settings</a>
+          <form method="post" action="/notifications/run" data-confirm="Run the reminder check now? A reminder email will be sent to the configured recipient for each eligible certificate.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i> Run check now</button>
+          </form>
+        </div>
+      </div>
+
+      <% if (!smtpConfigured) { %>
+        <div class="banner warning">
+          <span class="banner-icon"><i class="bi bi-envelope-exclamation"></i></span>
+          <div>
+            <h3>Gmail SMTP is not configured</h3>
+            <p>
+              Add <span class="code-inline">SMTP_USER</span> and <span class="code-inline">SMTP_PASS</span> (a Google App Password) to your
+              <span class="code-inline">.env</span> file, then restart the server. Automatic reminders and test emails will not work until this is complete.
+            </p>
+          </div>
+          <div class="banner-actions"><a href="#setup" class="btn btn-sm btn-outline-secondary">How to set up</a></div>
+        </div>
+      <% } %>
+
+      <div class="dashboard-grid equal mb-4">
+        <div class="panel">
+          <div class="panel-header">
+            <h2><i class="bi bi-hdd-network-fill"></i> Email delivery status</h2>
+            <span class="status-indicator <%= smtpConfigured ? 'on' : 'off' %>"><span class="dot"></span><%= smtpConfigured ? 'Connected' : 'Not configured' %></span>
+          </div>
+          <div class="panel-body">
+            <div class="kv-list">
+              <div class="kv-row"><span class="k">SMTP host</span><span class="v mono"><%= smtp.host %>:<%= smtp.port %></span></div>
+              <div class="kv-row"><span class="k">Encryption</span><span class="v"><%= smtp.secure ? 'SSL/TLS (secure)' : 'STARTTLS' %></span></div>
+              <div class="kv-row"><span class="k">Sender account</span><span class="v"><%= smtp.user || 'Not set' %></span></div>
+              <div class="kv-row"><span class="k">From name</span><span class="v"><%= smtp.fromName %></span></div>
+              <div class="kv-row"><span class="k">Reminder recipient</span><span class="v"><%= recipient || 'Not configured' %></span></div>
+              <div class="kv-row"><span class="k">Automated reminders</span><span class="v"><span class="status-indicator <%= notificationsEnabled ? 'on' : 'off' %>"><span class="dot"></span><%= notificationsEnabled ? 'Enabled' : 'Paused' %></span></span></div>
+            </div>
+            <div class="banner info" style="margin:16px 0 0">
+              <span class="banner-icon"><i class="bi bi-shield-lock"></i></span>
+              <div>
+                <h3>Credentials stay on the server</h3>
+                <p>SMTP credentials are read from environment variables and are never stored in the database or exposed in the browser.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2><i class="bi bi-envelope-paper-fill"></i> Send a test email</h2>
+          </div>
+          <div class="panel-body">
+            <p class="muted" style="font-size:12.5px">Verify your Gmail SMTP credentials before relying on automated reminders. The test email uses the same connection as real reminders.</p>
+            <form method="post" action="/notifications/test">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="mb-3">
+                <label class="form-label" for="recipient">Recipient email</label>
+                <input type="email" class="form-control" id="recipient" name="recipient" value="<%= recipient || (admin ? admin.email : '') %>" placeholder="you@example.com" required>
+              </div>
+              <button type="submit" class="btn btn-primary w-100" <%= smtpConfigured ? '' : 'disabled' %>>
+                <i class="bi bi-send-check me-1"></i> Send test email
+              </button>
+              <% if (!smtpConfigured) { %><div class="form-text text-center mt-2">Configure SMTP in <span class="code-inline">.env</span> to enable testing.</div><% } %>
+            </form>
+
+            <hr class="hr-soft">
+            <div class="mini-stats">
+              <div class="mini-stat"><div class="value"><%= stats.total %></div><div class="label">Total</div></div>
+              <div class="mini-stat"><div class="value" style="color:var(--green-700)"><%= stats.sent %></div><div class="label">Sent</div></div>
+              <div class="mini-stat"><div class="value" style="color:var(--red-700)"><%= stats.failed %></div><div class="label">Failed</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel mb-4">
+        <div class="panel-header">
+          <div>
+            <h2><i class="bi bi-clock-history"></i> Certificates due for a reminder</h2>
+            <p class="panel-sub">Certificates expiring within three months. Already-notified certificates are skipped automatically.</p>
+          </div>
+          <span class="badge-soft amber"><i class="bi bi-hourglass-split"></i> <%= upcoming.length %> due</span>
+        </div>
+        <div class="panel-body tight">
+          <% if (upcoming.length) { %>
+            <div class="table-responsive">
+              <table class="table-clean">
+                <thead>
+                  <tr>
+                    <th>Trainer</th>
+                    <th>Certificate</th>
+                    <th>Category</th>
+                    <th>Expiration</th>
+                    <th>Days left</th>
+                    <th>Reminder</th>
+                    <th class="actions">Open</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% upcoming.forEach(function (candidate) {
+                    const days = daysUntil(candidate.expiration_date);
+                    let reminderBadge = '<span class="badge-soft gray"><i class="bi bi-clock"></i> Pending</span>';
+                    if (candidate.existing_status === 'sent') {
+                      reminderBadge = '<span class="badge-soft green"><i class="bi bi-check2-circle"></i> Sent</span>';
+                    } else if (candidate.existing_status === 'failed') {
+                      reminderBadge = '<span class="badge-soft red"><i class="bi bi-arrow-repeat"></i> Retry pending</span>';
+                    }
+                  %>
+                    <tr>
+                      <td>
+                        <span class="table-main"><%= candidate.full_name %></span>
+                        <span class="table-sub"><%= candidate.trainer_code %></span>
+                      </td>
+                      <td><%= candidate.certificate_number %></td>
+                      <td><%= candidate.category_name %></td>
+                      <td>
+                        <span class="table-main"><%= formatDate(candidate.expiration_date) %></span>
+                        <span class="table-sub"><%= expirationHint(candidate.expiration_date) %></span>
+                      </td>
+                      <td><span class="num" style="font-weight:650;color:<%= days < 0 ? 'var(--red-700)' : 'var(--amber-700)' %>"><%= days %></span></td>
+                      <td><%- reminderBadge %></td>
+                      <td class="actions">
+                        <a href="/certificates?search=<%= encodeURIComponent(candidate.certificate_number) %>" class="btn-icon-soft teal" title="Find certificate"><i class="bi bi-box-arrow-up-right"></i></a>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <div class="empty-state">
+              <div class="empty-icon"><i class="bi bi-check2-all"></i></div>
+              <h3>No certificates due for a reminder</h3>
+              <p>When a certificate enters the three-month expiry window it will appear here for notification.</p>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="panel" id="setup">
+        <div class="panel-header">
+          <div>
+            <h2><i class="bi bi-envelope-check-fill"></i> Notification history</h2>
+            <p class="panel-sub">A permanent record of reminder emails. Failures can be retried by running the check again.</p>
+          </div>
+        </div>
+
+        <form method="get" action="/notifications" class="filter-bar">
+          <div class="filter-field search-field">
+            <label class="form-label" for="search">Search</label>
+            <div class="filter-search">
+              <i class="bi bi-search"></i>
+              <input type="search" class="form-control" id="search" name="search" value="<%= search %>" placeholder="Trainer, certificate, category or recipient">
+            </div>
+          </div>
+          <div class="filter-field-sm">
+            <label class="form-label" for="statusFilter">Delivery status</label>
+            <select class="form-select" id="statusFilter" name="status" data-auto-submit>
+              <option value="">All statuses</option>
+              <option value="sent" <%= status === 'sent' ? 'selected' : '' %>>Sent</option>
+              <option value="failed" <%= status === 'failed' ? 'selected' : '' %>>Failed</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i> Filter</button>
+            <% if (search || status) { %><a href="/notifications" class="btn btn-outline-secondary">Reset</a><% } %>
+          </div>
+        </form>
+
+        <% if (history.length) { %>
+          <div class="table-responsive">
+            <table class="table-clean">
+              <thead>
+                <tr>
+                  <th>Date recorded</th>
+                  <th>Trainer</th>
+                  <th>Certificate</th>
+                  <th>Recipient</th>
+                  <th>Status</th>
+                  <th>Sent at</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% history.forEach(function (notification) { %>
+                  <tr>
+                    <td><%= formatDateTime(notification.created_at) %></td>
+                    <td>
+                      <span class="table-main"><%= notification.full_name %></span>
+                      <span class="table-sub"><%= notification.trainer_code %></span>
+                    </td>
+                    <td>
+                      <span><%= notification.certificate_number %></span>
+                      <span class="table-sub"><%= notification.category_name %></span>
+                    </td>
+                    <td><%= notification.recipient_email %></td>
+                    <td>
+                      <span class="badge-soft <%= notification.status === 'sent' ? 'green' : 'red' %>">
+                        <i class="bi <%= notification.status === 'sent' ? 'bi-check2' : 'bi-x' %>"></i> <%= notification.status %>
+                      </span>
+                    </td>
+                    <td><%= notification.sent_at ? formatDateTime(notification.sent_at) : '—' %></td>
+                    <td>
+                      <span class="muted" style="font-size:11.3px" title="<%= notification.error_message || notification.subject %>">
+                        <%= notification.error_message ? truncate(notification.error_message, 40) : truncate(notification.subject || 'Delivered', 40) %>
+                      </span>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <%- include('partials/pagination', { pagination, paginationQuery, baseUrl: '/notifications' }) %>
+        <% } else { %>
+          <div class="table-empty">
+            <div class="empty-icon"><i class="bi bi-envelope-open"></i></div>
+            <h3><%= search || status ? 'No notifications match your filters' : 'No notifications recorded yet' %></h3>
+            <p><%= search || status ? 'Try clearing the search or status filter.' : 'Run the reminder check or wait for the daily scheduled job to send reminders.' %></p>
+            <% if (search || status) { %><a href="/notifications" class="btn btn-outline-secondary btn-sm">Clear filters</a><% } %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h2><i class="bi bi-question-circle-fill"></i> Gmail SMTP setup guide</h2></div>
+        <div class="panel-body">
+          <div class="row g-4">
+            <div class="col-md-6">
+              <ol style="font-size:12.8px;color:var(--text-soft);padding-left:18px;line-height:1.8;margin:0">
+                <li>Enable 2-Step Verification on the Google account that will send reminders.</li>
+                <li>Create a Google <strong>App Password</strong> (Google Account → Security → App passwords).</li>
+                <li>Copy <span class="code-inline">.env.example</span> to <span class="code-inline">.env</span> and set <span class="code-inline">SMTP_USER</span> and <span class="code-inline">SMTP_PASS</span>.</li>
+                <li>Restart the server with <span class="code-inline">npm start</span>, then send a test email above.</li>
+              </ol>
+            </div>
+            <div class="col-md-6">
+              <div style="background:#002147;border-radius:10px;padding:14px 16px;color:#cbd5e1;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.8">
+                SMTP_HOST=smtp.gmail.com<br>
+                SMTP_PORT=465<br>
+                SMTP_SECURE=true<br>
+                SMTP_USER=your-address@gmail.com<br>
+                SMTP_PASS=your-16-character-app-password<br>
+                ADMIN_NOTIFICATION_EMAIL=your-address@gmail.com
+              </div>
+              <p class="muted mt-2 mb-0" style="font-size:11.5px">Use an App Password, never your normal Google password. Credentials are only read on the server.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

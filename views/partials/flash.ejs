@@ -1,0 +1,15 @@
+<% if (flash && flash.message) { %>
+  <% const flashMap = {
+    success: { cls: 'alert-success', icon: 'bi-check-circle-fill' },
+    danger: { cls: 'alert-danger', icon: 'bi-exclamation-octagon-fill' },
+    warning: { cls: 'alert-warning', icon: 'bi-exclamation-triangle-fill' },
+    info: { cls: 'alert-info', icon: 'bi-info-circle-fill' }
+  }; const meta = flashMap[flash.type] || flashMap.info; %>
+  <div class="flash-stack">
+    <div class="alert <%= meta.cls %> alert-dismissible fade show" role="alert" data-auto-dismiss>
+      <i class="bi <%= meta.icon %>"></i>
+      <div><%= flash.message %></div>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  </div>
+<% } %>

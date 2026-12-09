@@ -1,0 +1,198 @@
+<%- include('partials/head', { pageTitle: trainer.full_name, bodyClass: 'app-body' }) %>
+<%
+  let activeCount = 0, expiringCount = 0, expiredCount = 0;
+  certificates.forEach(function (item) {
+    if (item.status === 'active') activeCount += 1;
+    else if (item.status === 'expiring') expiringCount += 1;
+    else expiredCount += 1;
+  });
+%>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'trainers' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: trainer.full_name }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <div class="breadcrumb-line"><a href="/trainers">Trainers</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span><%= trainer.trainer_code %></span></div>
+          <h1><%= trainer.full_name %></h1>
+          <p>Trainer profile and certification records.</p>
+        </div>
+        <div class="page-heading-actions">
+          <a href="/trainers" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> All trainers</a>
+          <a href="/trainers/<%= trainer.id %>/edit" class="btn btn-outline-secondary"><i class="bi bi-pencil-square me-1"></i> Edit</a>
+          <a href="/certificates/new?trainer_id=<%= trainer.id %>" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add certificate</a>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div>
+          <div class="panel">
+            <div class="profile-head">
+              <span class="avatar avatar-lg"><%= initials(trainer.full_name) %></span>
+              <div style="min-width:0">
+                <h2><%= trainer.full_name %></h2>
+                <div class="meta">
+                  <span><i class="bi bi-hash"></i> <%= trainer.trainer_code %></span>
+                  <span><i class="bi bi-envelope"></i> <%= trainer.email %></span>
+                  <span><i class="bi bi-telephone"></i> <%= trainer.contact_number %></span>
+                </div>
+              </div>
+              <div class="ms-auto d-flex gap-2 no-print">
+                <form method="post" action="/trainers/<%= trainer.id %>/delete" data-confirm="Delete <%= trainer.full_name %> and all <%= trainer.certificate_count %> certificate record(s)? This cannot be undone.">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash3 me-1"></i> Delete</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="info-list">
+              <div class="info-row">
+                <div class="info-label">Trainer ID</div>
+                <div class="info-value"><%= trainer.trainer_code %></div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Registered on</div>
+                <div class="info-value"><%= formatDate(trainer.created_at) %></div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Contact number</div>
+                <div class="info-value"><%= trainer.contact_number %></div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Email address</div>
+                <div class="info-value"><a href="mailto:<%= trainer.email %>"><%= trainer.email %></a></div>
+              </div>
+              <div class="info-row span-2">
+                <div class="info-label">Address</div>
+                <div class="info-value <%= trainer.address ? '' : 'muted' %>"><%= trainer.address || 'No address recorded' %></div>
+              </div>
+              <div class="info-row span-2">
+                <div class="info-label">Internal notes</div>
+                <div class="info-value <%= trainer.notes ? '' : 'muted' %>"><%= trainer.notes || 'No notes recorded' %></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2><i class="bi bi-award-fill"></i> Certificates</h2>
+                <p class="panel-sub">All certificates linked to this trainer.</p>
+              </div>
+              <a href="/certificates/new?trainer_id=<%= trainer.id %>" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Add</a>
+            </div>
+            <div class="panel-body tight">
+              <% if (certificates.length) { %>
+                <div class="table-responsive">
+                  <table class="table-clean">
+                    <thead>
+                      <tr>
+                        <th>Certificate</th>
+                        <th>Issue date</th>
+                        <th>Expiration</th>
+                        <th>Status</th>
+                        <th>File</th>
+                        <th class="actions">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% certificates.forEach(function (certificate) { %>
+                        <tr class="<%= certificate.status === 'expired' ? 'row-expired' : (certificate.status === 'expiring' ? 'row-expiring' : '') %>">
+                          <td>
+                            <a href="/certificates/<%= certificate.id %>" class="table-main"><%= certificate.certificate_number %></a>
+                            <span class="table-sub"><%= certificate.category_name %></span>
+                          </td>
+                          <td><%= formatDate(certificate.issue_date) %></td>
+                          <td>
+                            <span class="table-main"><%= formatDate(certificate.expiration_date) %></span>
+                            <span class="table-sub"><%= expirationHint(certificate.expiration_date) %></span>
+                          </td>
+                          <td><span class="status-badge status-<%= certificate.status %>"><%= statusInfo(certificate.status).label %></span></td>
+                          <td>
+                            <% if (certificate.file_name) { %>
+                              <a href="/certificates/<%= certificate.id %>/file" class="btn-icon-soft teal" title="Download certificate file"><i class="bi <%= fileIcon(certificate.file_mime, certificate.file_name) %>"></i></a>
+                            <% } else { %>
+                              <span class="muted" style="font-size:11.5px">None</span>
+                            <% } %>
+                          </td>
+                          <td class="actions">
+                            <a href="/certificates/<%= certificate.id %>" class="btn-icon-soft teal" title="View certificate"><i class="bi bi-eye"></i></a>
+                            <a href="/certificates/<%= certificate.id %>/edit" class="btn-icon-soft" title="Edit certificate"><i class="bi bi-pencil-square"></i></a>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } else { %>
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-award"></i></div>
+                  <h3>No certificates yet</h3>
+                  <p>Add a certificate to start monitoring this trainer's expiration dates.</p>
+                  <a href="/certificates/new?trainer_id=<%= trainer.id %>" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add certificate</a>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-side">
+          <div class="panel">
+            <div class="panel-header"><h2><i class="bi bi-clipboard-data-fill"></i> Certification summary</h2></div>
+            <div class="panel-body">
+              <div class="mini-stats">
+                <div class="mini-stat"><div class="value" style="color:var(--green-700)"><%= activeCount %></div><div class="label">Active</div></div>
+                <div class="mini-stat"><div class="value" style="color:var(--amber-700)"><%= expiringCount %></div><div class="label">Expiring</div></div>
+                <div class="mini-stat"><div class="value" style="color:var(--red-700)"><%= expiredCount %></div><div class="label">Expired</div></div>
+              </div>
+              <hr class="hr-soft">
+              <div class="kv-list">
+                <div class="kv-row"><span class="k">Total certificates</span><span class="v"><%= certificates.length %></span></div>
+                <div class="kv-row"><span class="k">Recent reminders</span><span class="v"><%= notifications.length %></span></div>
+                <div class="kv-row"><span class="k">Profile updated</span><span class="v"><%= formatDate(trainer.updated_at) %></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2><i class="bi bi-envelope-check-fill"></i> Notification history</h2></div>
+            <div class="panel-body">
+              <% if (notifications.length) { %>
+                <div class="timeline">
+                  <% notifications.forEach(function (notification) { %>
+                    <div class="timeline-item">
+                      <span class="timeline-dot <%= notification.status === 'sent' ? 'success' : 'danger' %>">
+                        <i class="bi <%= notification.status === 'sent' ? 'bi-check2' : 'bi-x' %>"></i>
+                      </span>
+                      <div class="timeline-content">
+                        <div class="t-title"><%= notification.category_name %> · <%= notification.certificate_number %></div>
+                        <div class="t-meta">
+                          <%= notification.status === 'sent' ? 'Sent' : 'Failed' %>
+                          <%= notification.sent_at ? formatDateTime(notification.sent_at) : formatDateTime(notification.created_at) %>
+                        </div>
+                        <% if (notification.error_message) { %><div class="t-error"><%= truncate(notification.error_message, 120) %></div><% } %>
+                      </div>
+                    </div>
+                  <% }); %>
+                </div>
+              <% } else { %>
+                <div class="empty-state py-3">
+                  <div class="empty-icon"><i class="bi bi-envelope"></i></div>
+                  <h3>No reminders yet</h3>
+                  <p>Reminder emails for this trainer's certificates will appear here.</p>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

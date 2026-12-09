@@ -1,0 +1,100 @@
+<%- include('partials/head', { pageTitle: mode === 'create' ? 'Register Trainer' : 'Edit Trainer', bodyClass: 'app-body' }) %>
+<div class="app-shell">
+  <%- include('partials/sidebar', { activeNav: 'trainers' }) %>
+
+  <div class="app-main">
+    <%- include('partials/topbar', { pageTitle: mode === 'create' ? 'Register Trainer' : 'Edit Trainer' }) %>
+
+    <main class="app-content">
+      <%- include('partials/flash') %>
+
+      <div class="page-heading">
+        <div>
+          <div class="breadcrumb-line"><a href="/trainers">Trainers</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span><%= mode === 'create' ? 'Register' : 'Edit' %></span></div>
+          <h1><%= mode === 'create' ? 'Register a new trainer' : 'Edit trainer information' %></h1>
+          <p><%= mode === 'create' ? 'Create the trainer profile first, then add their certificates from the certificate module.' : 'Update contact and profile details. Certification records are managed separately.' %></p>
+        </div>
+        <div class="page-heading-actions">
+          <a href="<%= mode === 'create' ? '/trainers' : '/trainers/' + trainer.id %>" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+        </div>
+      </div>
+
+      <div class="panel" style="max-width:900px">
+        <div class="panel-header">
+          <div>
+            <h2><i class="bi bi-person-vcard-fill"></i> Trainer profile</h2>
+            <p class="panel-sub">Fields marked with <span style="color:var(--red-700)">*</span> are required.</p>
+          </div>
+          <% if (mode === 'edit') { %>
+            <span class="badge-soft gray"><i class="bi bi-hash"></i> <%= trainer.trainer_code %></span>
+          <% } %>
+        </div>
+        <div class="panel-body">
+          <form method="post" action="<%= mode === 'create' ? '/trainers' : '/trainers/' + trainer.id %>" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <div class="form-section">
+              <div class="form-section-head">
+                <h3><i class="bi bi-person"></i> Personal information</h3>
+                <p>Core identity and contact details for the trainer.</p>
+              </div>
+
+              <div class="form-grid">
+                <div class="span-2">
+                  <label class="form-label" for="full_name">Full name <span class="req">*</span></label>
+                  <input type="text" class="form-control <%= errors.full_name ? 'is-invalid' : '' %>" id="full_name" name="full_name" value="<%= trainer.full_name || '' %>" maxlength="120" placeholder="e.g. Maria Santos Dela Cruz" required>
+                  <% if (errors.full_name) { %><div class="invalid-feedback"><%= errors.full_name %></div><% } %>
+                </div>
+
+                <div>
+                  <label class="form-label" for="contact_number">Contact number <span class="req">*</span></label>
+                  <input type="tel" class="form-control <%= errors.contact_number ? 'is-invalid' : '' %>" id="contact_number" name="contact_number" value="<%= trainer.contact_number || '' %>" maxlength="30" placeholder="e.g. +63 912 345 6789" required>
+                  <% if (errors.contact_number) { %><div class="invalid-feedback"><%= errors.contact_number %></div><% } %>
+                </div>
+
+                <div>
+                  <label class="form-label" for="email">Email address <span class="req">*</span></label>
+                  <input type="email" class="form-control <%= errors.email ? 'is-invalid' : '' %>" id="email" name="email" value="<%= trainer.email || '' %>" maxlength="150" placeholder="trainer@example.com" required>
+                  <% if (errors.email) { %><div class="invalid-feedback"><%= errors.email %></div><% } %>
+                  <div class="form-text">Must be unique. Used for trainer identification, not for system access.</div>
+                </div>
+
+                <div class="span-2">
+                  <label class="form-label" for="address">Address</label>
+                  <textarea class="form-control <%= errors.address ? 'is-invalid' : '' %>" id="address" name="address" maxlength="300" rows="2" placeholder="Street, barangay, city, province"><%= trainer.address || '' %></textarea>
+                  <% if (errors.address) { %><div class="invalid-feedback"><%= errors.address %></div><% } %>
+                </div>
+
+                <div class="span-2">
+                  <label class="form-label" for="notes">Internal notes</label>
+                  <textarea class="form-control <%= errors.notes ? 'is-invalid' : '' %>" id="notes" name="notes" maxlength="1000" rows="3" placeholder="Optional remarks about the trainer"><%= trainer.notes || '' %></textarea>
+                  <% if (errors.notes) { %><div class="invalid-feedback"><%= errors.notes %></div><% } %>
+                </div>
+              </div>
+            </div>
+
+            <% if (mode === 'create') { %>
+              <div class="banner info mt-4" style="margin-bottom:0">
+                <span class="banner-icon"><i class="bi bi-info-circle"></i></span>
+                <div>
+                  <h3>A trainer ID will be generated automatically</h3>
+                  <p>After saving, you can upload the trainer's certificates, including issue and expiration dates.</p>
+                </div>
+              </div>
+            <% } %>
+
+            <div class="form-actions">
+              <a href="<%= mode === 'create' ? '/trainers' : '/trainers/' + trainer.id %>" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary">
+                <i class="bi <%= mode === 'create' ? 'bi-person-plus' : 'bi-check2-circle' %> me-1"></i>
+                <%= mode === 'create' ? 'Register trainer' : 'Save changes' %>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/foot') %>
