@@ -13,6 +13,9 @@ data/*.db
 uploads/certificates/*
 !uploads/certificates/.gitkeep
 
+# Backups (contain live data - never commit)
+backups/
+
 # Logs
 logs/
 *.log

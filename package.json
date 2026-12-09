@@ -10,6 +10,7 @@
     "db:init": "node src/db/init.js",
     "create-admin": "node src/db/create-admin.js",
     "send-reminders": "node scripts/send-reminders.js",
+    "backup": "node scripts/backup.js",
     "test:smoke": "node scripts/smoke-test.js"
   },
   "engines": {

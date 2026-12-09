@@ -337,7 +337,9 @@ npm.cmd run db:init
 | Create/reset schema and first admin | `npm.cmd run db:init` |
 | Add another admin | `npm.cmd run create-admin -- --name "..." --email ... --username ...` |
 | Run reminders from CLI | `npm.cmd run send-reminders` |
+| Create a backup (DB + uploads) | `npm.cmd run backup` (output in `backups/`) |
 | Run end-to-end tests | `npm.cmd run test:smoke` |
+| Handover / deployment checklist | `HANDOVER.md` |
 | Change organisation name / recipient | Admin Settings in the UI |
 | Change admin password | Admin Settings → Change password |
 
