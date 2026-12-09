@@ -64,34 +64,43 @@ function recordNotification(certificateId, recipient, result) {
 }
 
 /**
+ * Per-client delivery: each certificate goes to the trainer's own email.
+ * If the trainer has no email on record, fall back to the configured recipient.
+ */
+function reminderRecipient(certificate, fallback) {
+  const clientEmail = String((certificate && certificate.trainer_email) || '').trim();
+  if (clientEmail) return clientEmail;
+  return String(fallback || '').trim();
+}
+
+/**
  * Run the expiration reminder job.
- * Sends one reminder per certificate per expiration period; duplicates are
- * prevented by the unique constraint on (certificate_id, type, period_key).
+ * Sends one reminder per certificate per expiration period to that trainer's
+ * own email (or the fallback recipient). Duplicates are prevented by the unique
+ * constraint on (certificate_id, type, period_key).
  */
 async function runReminderCheck({ respectEnabled = true } = {}) {
+  const fallbackRecipient = resolveRecipient();
   const result = {
     configured: isConfigured(),
     checked: 0,
     sent: 0,
     skipped: 0,
     failed: 0,
+    missingRecipient: 0,
     errors: [],
-    recipient: resolveRecipient(),
+    recipient: fallbackRecipient,
+    perClient: true,
     reason: ''
   };
 
   if (!result.configured) {
-    result.reason = 'Gmail SMTP is not configured. Add SMTP_USER and SMTP_PASS to your .env file, then restart the server.';
+    result.reason = 'Gmail SMTP is not configured. Set the sender email and app password in Admin Settings → Email sender (SMTP).';
     return result;
   }
 
   if (respectEnabled && getSetting('notifications_enabled', '1') !== '1') {
     result.reason = 'Email notifications are disabled in Admin Settings.';
-    return result;
-  }
-
-  if (!result.recipient) {
-    result.reason = 'No notification recipient is configured. Set one in Admin Settings.';
     return result;
   }
 
@@ -104,9 +113,17 @@ async function runReminderCheck({ respectEnabled = true } = {}) {
       continue;
     }
 
-    const sendResult = await sendReminder(result.recipient, certificate);
+    const recipient = reminderRecipient(certificate, fallbackRecipient);
+    if (!recipient) {
+      result.missingRecipient += 1;
+      result.failed += 1;
+      result.errors.push(`${certificate.certificate_number}: no client email on record and no fallback recipient configured.`);
+      continue;
+    }
+
+    const sendResult = await sendReminder(recipient, certificate);
     try {
-      recordNotification(certificate.id, result.recipient, sendResult);
+      recordNotification(certificate.id, recipient, sendResult);
     } catch (error) {
       result.errors.push(`${certificate.certificate_number}: email sent but history could not be saved (${error.message}).`);
     }
@@ -120,9 +137,14 @@ async function runReminderCheck({ respectEnabled = true } = {}) {
   }
 
   if (!result.reason) {
-    result.reason = result.checked === 0
-      ? 'No certificates are due for a reminder right now.'
-      : `${result.sent} reminder(s) sent, ${result.skipped} already notified, ${result.failed} failed.`;
+    if (result.checked === 0) {
+      result.reason = 'No certificates are due for a reminder right now.';
+    } else {
+      const parts = [`${result.sent} reminder(s) sent to clients`];
+      if (result.skipped) parts.push(`${result.skipped} already notified`);
+      if (result.failed) parts.push(`${result.failed} failed`);
+      result.reason = `${parts.join(', ')}.`;
+    }
   }
 
   return result;
@@ -181,5 +203,6 @@ module.exports = {
   upcomingCandidates,
   listNotifications,
   notificationStats,
-  resolveRecipient
+  resolveRecipient,
+  reminderRecipient
 };

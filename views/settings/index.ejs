@@ -75,10 +75,10 @@
                       <% if (errors.org_name) { %><div class="invalid-feedback"><%= errors.org_name %></div><% } %>
                     </div>
                     <div>
-                      <label class="form-label" for="notification_email">Reminder recipient email</label>
+                      <label class="form-label" for="notification_email">Fallback recipient email</label>
                       <input type="email" class="form-control <%= errors.notification_email ? 'is-invalid' : '' %>" id="notification_email" name="notification_email" value="<%= v.notification_email %>" maxlength="150" placeholder="Leave blank to use the configured default">
                       <% if (errors.notification_email) { %><div class="invalid-feedback"><%= errors.notification_email %></div><% } %>
-                      <div class="form-text">Where expiration reminder emails are sent.</div>
+                      <div class="form-text">Used only when a trainer has no email. Otherwise each trainer gets their own reminder.</div>
                     </div>
                     <div>
                       <label class="form-label" for="notifications_enabled">Automated reminders</label>

@@ -12,11 +12,11 @@
         <div>
           <div class="breadcrumb-line"><a href="/dashboard">Dashboard</a><i class="bi bi-chevron-right" style="font-size:9px"></i><span>Notifications</span></div>
           <h1>Gmail notification centre</h1>
-          <p>Automated reminders are sent three months before a certificate expires. Each certificate is notified once per expiration period.</p>
+          <p>Automated reminders are sent to each trainer three months before a certificate expires. Each certificate is notified once per expiration period.</p>
         </div>
         <div class="page-heading-actions">
           <a href="/settings" class="btn btn-outline-secondary"><i class="bi bi-gear me-1"></i> Notification settings</a>
-          <form method="post" action="/notifications/run" data-confirm="Run the reminder check now? A reminder email will be sent to the configured recipient for each eligible certificate.">
+          <form method="post" action="/notifications/run" data-confirm="Run the reminder check now? A reminder email will be sent to each eligible trainer's own email address.">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i> Run check now</button>
           </form>
@@ -51,14 +51,15 @@
               <div class="kv-row"><span class="k">Encryption</span><span class="v"><%= smtp.secure ? 'SSL/TLS (secure)' : 'STARTTLS' %></span></div>
               <div class="kv-row"><span class="k">Sender account</span><span class="v"><%= smtp.user || 'Not set' %></span></div>
               <div class="kv-row"><span class="k">From name</span><span class="v"><%= smtp.fromName %></span></div>
-              <div class="kv-row"><span class="k">Reminder recipient</span><span class="v"><%= recipient || 'Not configured' %></span></div>
+              <div class="kv-row"><span class="k">Reminder delivery</span><span class="v">Each trainer's own email</span></div>
+              <div class="kv-row"><span class="k">Fallback recipient</span><span class="v"><%= recipient || 'Not configured' %></span></div>
               <div class="kv-row"><span class="k">Automated reminders</span><span class="v"><span class="status-indicator <%= notificationsEnabled ? 'on' : 'off' %>"><span class="dot"></span><%= notificationsEnabled ? 'Enabled' : 'Paused' %></span></span></div>
             </div>
             <div class="banner info" style="margin:16px 0 0">
               <span class="banner-icon"><i class="bi bi-shield-lock"></i></span>
               <div>
-                <h3>Credentials stay on the server</h3>
-                <p>The app password is encrypted before it is saved and is never sent back to the browser. You can change the sender in <a href="/settings#smtp-settings">Admin Settings</a>.</p>
+                <h3>Each client is emailed automatically</h3>
+                <p>Reminders go to the trainer's own email address. The fallback recipient is only used when a trainer has no email on record. Change the sender in <a href="/settings#smtp-settings">Admin Settings</a>.</p>
               </div>
             </div>
           </div>
@@ -79,7 +80,7 @@
               <button type="submit" class="btn btn-primary w-100" <%= smtpConfigured ? '' : 'disabled' %>>
                 <i class="bi bi-send-check me-1"></i> Send test email
               </button>
-              <% if (!smtpConfigured) { %><div class="form-text text-center mt-2">Configure SMTP in <span class="code-inline">.env</span> to enable testing.</div><% } %>
+              <% if (!smtpConfigured) { %><div class="form-text text-center mt-2">Configure the sender in <a href="/settings#smtp-settings">Admin Settings</a> to enable testing.</div><% } %>
             </form>
 
             <hr class="hr-soft">
@@ -111,6 +112,7 @@
                     <th>Category</th>
                     <th>Expiration</th>
                     <th>Days left</th>
+                    <th>Recipient</th>
                     <th>Reminder</th>
                     <th class="actions">Open</th>
                   </tr>
@@ -137,6 +139,15 @@
                         <span class="table-sub"><%= expirationHint(candidate.expiration_date) %></span>
                       </td>
                       <td><span class="num" style="font-weight:650;color:<%= days < 0 ? 'var(--red-700)' : 'var(--amber-700)' %>"><%= days %></span></td>
+                      <td>
+                        <% if (candidate.trainer_email) { %>
+                          <span class="table-main" style="font-size:12px"><%= candidate.trainer_email %></span>
+                          <span class="table-sub">Trainer</span>
+                        <% } else { %>
+                          <span class="table-main" style="font-size:12px"><%= recipient || 'Not configured' %></span>
+                          <span class="table-sub">Fallback</span>
+                        <% } %>
+                      </td>
                       <td><%- reminderBadge %></td>
                       <td class="actions">
                         <a href="/certificates?search=<%= encodeURIComponent(candidate.certificate_number) %>" class="btn-icon-soft teal" title="Find certificate"><i class="bi bi-box-arrow-up-right"></i></a>
