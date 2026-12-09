@@ -1,0 +1,23 @@
+[Unit]
+Description=TVET Trainer Certification Monitoring System
+After=network.target
+
+[Service]
+Type=simple
+User=tvet
+Group=tvet
+WorkingDirectory=/opt/tvet
+Environment=NODE_ENV=production
+Environment=TZ=Asia/Manila
+EnvironmentFile=/opt/tvet/.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+# Basic hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/tvet/data /opt/tvet/uploads /opt/tvet/backups
+
+[Install]
+WantedBy=multi-user.target

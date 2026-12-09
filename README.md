@@ -326,6 +326,10 @@ npm.cmd run db:init
 6. Back up the SQLite database and the `uploads/` directory regularly.
 7. Keep `node_modules` out of version control and run `npm audit` as part of maintenance.
 
+For a complete server/VPS deployment walkthrough (DNS, Node.js, systemd, nginx, HTTPS,
+data migration and backups), see **`deploy/README.md`**. The turnover checklist is in
+**`HANDOVER.md`**, and the production env template is **`.env.production.example`**.
+
 ---
 
 ## Common tasks

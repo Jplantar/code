@@ -46,8 +46,14 @@ Pick one before turnover:
 
 ### Option B — Server / VPS with a domain (recommended for real use)
 - Runs on a TESDA server, a government-hosted VM, or a VPS.
-- Access through `https://certificates.<tesda-domain>`.
+- Access through `https://certmon.<tesda-domain>`.
 - Requires: a domain/subdomain, HTTPS certificate, and a reverse proxy (nginx/Caddy).
+
+Ready-to-use deployment files are in `deploy/`:
+- `deploy/README.md` — full step-by-step (DNS, Node, nginx, HTTPS, backups)
+- `deploy/tvet.service` — systemd service (auto-start, `Asia/Manila` timezone)
+- `deploy/nginx.conf` — reverse proxy with HTTP→HTTPS redirect
+- `.env.production.example` — production environment template
 
 Whichever you choose, the machine must stay **on** for the daily 8:00 AM reminder job,
 or you switch reminders to a scheduled task/cron (section 6).
@@ -56,7 +62,7 @@ or you switch reminders to a scheduled task/cron (section 6).
 
 ## 4. Production configuration **[REQUIRED]**
 
-Create a production `.env` on the target machine from `.env.example`, then:
+Create a production `.env` on the target machine from `.env.production.example`, then:
 
 1. `NODE_ENV=production`
 2. Generate a strong session secret:
