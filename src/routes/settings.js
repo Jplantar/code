@@ -123,7 +123,7 @@ router.post('/smtp', (req, res) => {
     password
   });
 
-  setFlash(req, 'success', 'Email sender settings saved. Send a test email to confirm delivery.');
+  setFlash(req, 'success', 'Email sender settings saved. Use Run check now in Notifications to confirm delivery.');
   res.redirect('/settings#smtp-settings');
 });
 

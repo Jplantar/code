@@ -32,64 +32,42 @@
               Add the sender email and a Google App Password in
               <a href="/settings#smtp-settings">Admin Settings → Email sender (SMTP)</a>
               (or set <span class="code-inline">SMTP_USER</span> and <span class="code-inline">SMTP_PASS</span> in <span class="code-inline">.env</span>).
-              Automatic reminders and test emails will not work until this is complete.
+              Automatic reminders will not work until this is complete.
             </p>
           </div>
           <div class="banner-actions"><a href="#setup" class="btn btn-sm btn-outline-secondary">How to set up</a></div>
         </div>
       <% } %>
 
-      <div class="dashboard-grid equal mb-4">
-        <div class="panel">
-          <div class="panel-header">
-            <h2><i class="bi bi-hdd-network-fill"></i> Email delivery status</h2>
-            <span class="status-indicator <%= smtpConfigured ? 'on' : 'off' %>"><span class="dot"></span><%= smtpConfigured ? 'Connected' : 'Not configured' %></span>
-          </div>
-          <div class="panel-body">
-            <div class="kv-list">
-              <div class="kv-row"><span class="k">SMTP host</span><span class="v mono"><%= smtp.host %>:<%= smtp.port %></span></div>
-              <div class="kv-row"><span class="k">Encryption</span><span class="v"><%= smtp.secure ? 'SSL/TLS (secure)' : 'STARTTLS' %></span></div>
-              <div class="kv-row"><span class="k">Sender account</span><span class="v"><%= smtp.user || 'Not set' %></span></div>
-              <div class="kv-row"><span class="k">From name</span><span class="v"><%= smtp.fromName %></span></div>
-              <div class="kv-row"><span class="k">Replies routed to</span><span class="v"><%= smtp.replyTo || recipient || 'Not configured' %></span></div>
-              <div class="kv-row"><span class="k">Reminder delivery</span><span class="v">Each trainer's own email</span></div>
-              <div class="kv-row"><span class="k">Fallback recipient</span><span class="v"><%= recipient || 'Not configured' %></span></div>
-              <div class="kv-row"><span class="k">Automated reminders</span><span class="v"><span class="status-indicator <%= notificationsEnabled ? 'on' : 'off' %>"><span class="dot"></span><%= notificationsEnabled ? 'Enabled' : 'Paused' %></span></span></div>
-            </div>
-            <div class="banner info" style="margin:16px 0 0">
-              <span class="banner-icon"><i class="bi bi-shield-lock"></i></span>
-              <div>
-                <h3>Each client is emailed automatically</h3>
-                <p>Reminders go to the trainer's own email address. The fallback recipient is only used when a trainer has no email on record. Change the sender in <a href="/settings#smtp-settings">Admin Settings</a>.</p>
-              </div>
-            </div>
-          </div>
+      <div class="panel mb-4">
+        <div class="panel-header">
+          <h2><i class="bi bi-hdd-network-fill"></i> Email delivery status</h2>
+          <span class="status-indicator <%= smtpConfigured ? 'on' : 'off' %>"><span class="dot"></span><%= smtpConfigured ? 'Connected' : 'Not configured' %></span>
         </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <h2><i class="bi bi-envelope-paper-fill"></i> Send a test email</h2>
+        <div class="panel-body">
+          <div class="kv-list">
+            <div class="kv-row"><span class="k">SMTP host</span><span class="v mono"><%= smtp.host %>:<%= smtp.port %></span></div>
+            <div class="kv-row"><span class="k">Encryption</span><span class="v"><%= smtp.secure ? 'SSL/TLS (secure)' : 'STARTTLS' %></span></div>
+            <div class="kv-row"><span class="k">Sender account</span><span class="v"><%= smtp.user || 'Not set' %></span></div>
+            <div class="kv-row"><span class="k">From name</span><span class="v"><%= smtp.fromName %></span></div>
+            <div class="kv-row"><span class="k">Replies routed to</span><span class="v"><%= smtp.replyTo || recipient || 'Not configured' %></span></div>
+            <div class="kv-row"><span class="k">Reminder delivery</span><span class="v">Each trainer's own email</span></div>
+            <div class="kv-row"><span class="k">Fallback recipient</span><span class="v"><%= recipient || 'Not configured' %></span></div>
+            <div class="kv-row"><span class="k">Automated reminders</span><span class="v"><span class="status-indicator <%= notificationsEnabled ? 'on' : 'off' %>"><span class="dot"></span><%= notificationsEnabled ? 'Enabled' : 'Paused' %></span></span></div>
           </div>
-          <div class="panel-body">
-            <p class="muted" style="font-size:12.5px">Verify your Gmail SMTP credentials before relying on automated reminders. The test email uses the same connection as real reminders.</p>
-            <form method="post" action="/notifications/test">
-              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-              <div class="mb-3">
-                <label class="form-label" for="recipient">Recipient email</label>
-                <input type="email" class="form-control" id="recipient" name="recipient" value="<%= recipient || (admin ? admin.email : '') %>" placeholder="you@example.com" required>
-              </div>
-              <button type="submit" class="btn btn-primary w-100" <%= smtpConfigured ? '' : 'disabled' %>>
-                <i class="bi bi-send-check me-1"></i> Send test email
-              </button>
-              <% if (!smtpConfigured) { %><div class="form-text text-center mt-2">Configure the sender in <a href="/settings#smtp-settings">Admin Settings</a> to enable testing.</div><% } %>
-            </form>
-
-            <hr class="hr-soft">
-            <div class="mini-stats">
-              <div class="mini-stat"><div class="value"><%= stats.total %></div><div class="label">Total</div></div>
-              <div class="mini-stat"><div class="value" style="color:var(--green-700)"><%= stats.sent %></div><div class="label">Sent</div></div>
-              <div class="mini-stat"><div class="value" style="color:var(--red-700)"><%= stats.failed %></div><div class="label">Failed</div></div>
+          <div class="banner info" style="margin:16px 0 0">
+            <span class="banner-icon"><i class="bi bi-shield-lock"></i></span>
+            <div>
+              <h3>Each client is emailed automatically</h3>
+              <p>Reminders go to the trainer's own email address. The fallback recipient is only used when a trainer has no email on record. Change the sender in <a href="/settings#smtp-settings">Admin Settings</a>.</p>
             </div>
+          </div>
+
+          <hr class="hr-soft">
+          <div class="mini-stats">
+            <div class="mini-stat"><div class="value"><%= stats.total %></div><div class="label">Total</div></div>
+            <div class="mini-stat"><div class="value" style="color:var(--green-700)"><%= stats.sent %></div><div class="label">Sent</div></div>
+            <div class="mini-stat"><div class="value" style="color:var(--red-700)"><%= stats.failed %></div><div class="label">Failed</div></div>
           </div>
         </div>
       </div>
@@ -261,7 +239,7 @@
                 <li>Enable 2-Step Verification on the Google account that will send reminders.</li>
                 <li>Create a Google <strong>App Password</strong> (Google Account → Security → App passwords).</li>
                 <li>Open <a href="/settings#smtp-settings">Admin Settings → Email sender (SMTP)</a>, enter the sender email and the App Password, then save.</li>
-                <li>Send a test email above to confirm delivery. (Advanced: you can also set <span class="code-inline">SMTP_USER</span> / <span class="code-inline">SMTP_PASS</span> in <span class="code-inline">.env</span>.)</li>
+                <li>Save the settings, then use <strong>Run check now</strong> above to confirm delivery. (Advanced: you can also set <span class="code-inline">SMTP_USER</span> / <span class="code-inline">SMTP_PASS</span> in <span class="code-inline">.env</span>.)</li>
               </ol>
             </div>
             <div class="col-md-6">
