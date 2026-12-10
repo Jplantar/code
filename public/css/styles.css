@@ -998,8 +998,39 @@ textarea.form-control { min-height: 92px; resize: vertical; }
 .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
 .info-grid .info-row:nth-last-child(-n+2) { border-bottom: 0; }
 
+.settings-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px;
+  margin-bottom: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-xs);
+}
+.settings-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background .15s ease, color .15s ease;
+}
+.settings-nav a i { font-size: 13.5px; }
+.settings-nav a:hover { background: #f3f6fb; color: var(--navy-900); }
+.settings-nav a:focus-visible { outline: 3px solid rgba(0, 56, 168, .25); outline-offset: 1px; }
+#account-settings, #smtp-settings, #password-settings { scroll-margin-top: 92px; }
+
 .settings-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
 .settings-side { display: flex; flex-direction: column; gap: 20px; }
+.stack-20 > .panel + .panel, .settings-side > .panel + .panel { margin-top: 0; }
 .kv-list { display: flex; flex-direction: column; }
 .kv-row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 12.3px; }
 .kv-row:last-child { border-bottom: 0; }
@@ -1087,6 +1118,8 @@ textarea.form-control { min-height: 92px; resize: vertical; }
   .info-row:nth-last-child(-n+2) { border-bottom: 1px solid #edf1f7; }
   .info-row:last-child { border-bottom: 0; }
   .settings-side { grid-template-columns: 1fr; }
+  .settings-nav { width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+  .settings-nav a { white-space: nowrap; }
   .profile-head { flex-wrap: wrap; }
   .table-clean thead th, .table-clean tbody td { padding: 10px 12px; }
   .filter-bar { padding: 13px 14px; }
