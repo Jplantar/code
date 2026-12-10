@@ -65,7 +65,10 @@
                 </div>
 
                 <div>
-                  <label class="form-label" for="category_id">Certificate category <span class="req">*</span></label>
+                  <div class="label-with-action">
+                    <label class="form-label" for="category_id">Certificate category <span class="req">*</span></label>
+                    <button type="button" class="link-action" data-bs-toggle="modal" data-bs-target="#category-modal"><i class="bi bi-plus-circle"></i> Add new</button>
+                  </div>
                   <select class="form-select <%= errors.category_id ? 'is-invalid' : '' %>" id="category_id" name="category_id" required>
                     <option value="">Select a category…</option>
                     <% categories.forEach(function (category) { %>
@@ -155,6 +158,48 @@
         </div>
       </div>
     </main>
+  </div>
+</div>
+
+<div class="modal fade" id="category-modal" tabindex="-1" aria-labelledby="category-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="quick-category-form" method="post" action="/categories/quick" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="modal-header">
+          <h2 class="modal-title" id="category-modal-title"><i class="bi bi-tag-fill me-1"></i> Add certificate category</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="quick_category_name">Category name <span class="req">*</span></label>
+            <input type="text" class="form-control" id="quick_category_name" name="name" maxlength="100" placeholder="e.g. Testing System" required>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="quick_category_code">Code</label>
+              <input type="text" class="form-control" id="quick_category_code" name="code" maxlength="20" placeholder="Optional">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="quick_category_validity">Default validity</label>
+              <div class="validity-field">
+                <input type="number" class="form-control" id="quick_category_validity" name="validity_months" min="1" max="120" step="1" value="36" required>
+                <select class="form-select" id="quick_category_unit" name="validity_unit" aria-label="Validity unit">
+                  <option value="months">Months</option>
+                  <option value="days">Days</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="form-text mt-3">Saved immediately and selected in the form — no page reload.</div>
+          <div class="quick-add-error" id="quick-category-error" hidden></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add category</button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 

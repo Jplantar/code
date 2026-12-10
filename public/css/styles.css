@@ -718,6 +718,22 @@ textarea.form-control { min-height: 92px; resize: vertical; }
 .validity-field { display: flex; gap: 8px; }
 .validity-field .form-control { max-width: 110px; }
 .validity-field .form-select { max-width: 130px; }
+.label-with-action { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.label-with-action .form-label { margin-bottom: 0; }
+.link-action {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: var(--teal-700);
+}
+.link-action:hover { color: var(--navy-900); text-decoration: underline; }
+.link-action:focus-visible { outline: 3px solid rgba(0, 56, 168, .25); outline-offset: 2px; border-radius: 4px; }
+.link-action i { font-size: 13px; }
+.quick-add-error { margin-top: 12px; padding: 9px 12px; border-radius: 8px; background: #fdecef; border: 1px solid #f3c6cd; color: var(--red-700); font-size: 12px; }
+
+/* Modal */
+.modal-content { border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 60px rgba(15, 23, 42, .18); }
+.modal-header, .modal-footer { border-color: var(--border); }
+.modal-title { font-size: 16px; font-weight: 700; }
 .form-section + .form-section { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border); }
 .form-section-head { margin-bottom: 16px; }
 .form-section-head h3 { font-size: 13.5px; margin: 0 0 3px; display: flex; align-items: center; gap: 8px; }

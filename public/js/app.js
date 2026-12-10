@@ -185,6 +185,74 @@
     });
   }
 
+  /* ---------- Certificate form: quick-add category ---------- */
+  var quickForm = document.getElementById('quick-category-form');
+  if (quickForm && categorySelect) {
+    var quickError = document.getElementById('quick-category-error');
+
+    function showQuickError(message) {
+      if (!quickError) return;
+      quickError.textContent = message;
+      quickError.hidden = !message;
+    }
+
+    quickForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      showQuickError('');
+      var submitButton = quickForm.querySelector('button[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+
+      var payload = new URLSearchParams(new FormData(quickForm));
+
+      fetch(quickForm.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: payload
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          return { status: response.status, data: data };
+        });
+      }).then(function (result) {
+        var data = result.data || {};
+        if (result.status !== 201 || !data.ok) {
+          var errors = data.errors || {};
+          showQuickError(errors.name || errors.code || errors.validity_months || data.message || 'Could not add the category. Please try again.');
+          return;
+        }
+
+        var category = data.category;
+        var option = document.createElement('option');
+        option.value = category.id;
+        option.textContent = category.name + (category.code ? ' (' + category.code + ')' : '');
+        option.setAttribute('data-validity-value', category.validity_months);
+        option.setAttribute('data-validity-unit', category.validity_unit);
+        categorySelect.appendChild(option);
+        categorySelect.value = String(category.id);
+        categorySelect.dispatchEvent(new Event('change'));
+
+        quickForm.reset();
+        var modal = window.bootstrap && window.bootstrap.Modal.getInstance(document.getElementById('category-modal'));
+        if (modal) modal.hide();
+      }).catch(function () {
+        showQuickError('Network error. Please try again.');
+      }).finally(function () {
+        if (submitButton) submitButton.disabled = false;
+      });
+    });
+
+    var categoryModal = document.getElementById('category-modal');
+    if (categoryModal) {
+      categoryModal.addEventListener('shown.bs.modal', function () {
+        var nameInput = document.getElementById('quick_category_name');
+        if (nameInput) nameInput.focus();
+      });
+      categoryModal.addEventListener('hidden.bs.modal', function () {
+        quickForm.reset();
+        showQuickError('');
+      });
+    }
+  }
+
   /* ---------- Bootstrap tooltips ---------- */
   if (window.bootstrap && window.bootstrap.Tooltip) {
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (element) {

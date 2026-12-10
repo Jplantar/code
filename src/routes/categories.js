@@ -89,6 +89,43 @@ router.post('/', (req, res) => {
   res.redirect('/categories');
 });
 
+// Quick-create endpoint for the "Add new" button on the certificate form.
+router.post('/quick', (req, res) => {
+  const validation = validate(categorySchema, req.body);
+  if (!validation.success) {
+    return res.status(422).json({ ok: false, errors: validation.errors });
+  }
+
+  const data = validation.data;
+  const duplicates = duplicateCheck(data);
+  if (Object.keys(duplicates).length) {
+    return res.status(422).json({ ok: false, errors: duplicates });
+  }
+
+  const result = run(
+    `INSERT INTO certificate_categories (name, code, description, validity_months, validity_unit)
+     VALUES (:name, :code, :description, :validity_months, :validity_unit)`,
+    {
+      name: data.name,
+      code: data.code ? data.code.toUpperCase() : null,
+      description: data.description || '',
+      validity_months: data.validity_months,
+      validity_unit: data.validity_unit
+    }
+  );
+
+  res.status(201).json({
+    ok: true,
+    category: {
+      id: Number(result.lastInsertRowid),
+      name: data.name,
+      code: data.code ? data.code.toUpperCase() : '',
+      validity_months: data.validity_months,
+      validity_unit: data.validity_unit
+    }
+  });
+});
+
 router.get('/:id/edit', (req, res) => {
   const id = parseId(req.params.id);
   const category = id ? getCategory(id) : null;
