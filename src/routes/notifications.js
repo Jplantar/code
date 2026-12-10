@@ -35,7 +35,8 @@ router.get('/', (req, res) => {
       port: smtpConfig.port,
       secure: smtpConfig.secure,
       user: smtpConfig.user,
-      fromName: smtpConfig.fromName
+      fromName: smtpConfig.fromName,
+      replyTo: smtpConfig.replyTo
     },
     notificationsEnabled: getSetting('notifications_enabled', '1') === '1',
     recipient: resolveRecipient(),

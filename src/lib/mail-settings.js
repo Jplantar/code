@@ -102,6 +102,11 @@ function getSmtpConfig() {
   if (stored.smtp_user) source = 'database';
   else if (!env.user) source = 'none';
 
+  // Replies should reach the admin inbox. Priority:
+  //   explicit reply-to setting > admin notification email > environment default.
+  const notificationEmail = String(stored.notification_email || env.notificationEmail || '').trim();
+  const replyTo = String(stored.reply_to_email || notificationEmail || env.replyTo || '').trim();
+
   return {
     host,
     port: Number.isFinite(port) && port > 0 ? port : 465,
@@ -109,7 +114,8 @@ function getSmtpConfig() {
     user,
     pass,
     fromName: fromName || 'TVET Certification Monitoring',
-    notificationEmail: env.notificationEmail,
+    notificationEmail,
+    replyTo,
     source,
     passwordSource
   };

@@ -20,7 +20,7 @@
         </div>
       </div>
 
-      <div class="stats-grid" style="grid-template-columns: repeat(3, minmax(0,1fr))">
+      <div class="stats-grid cols-3">
         <a class="stat-card stat-green" href="/expirations?status=active">
           <div class="stat-top"><span class="stat-icon"><i class="bi bi-patch-check-fill"></i></span><span class="stat-label">Active</span></div>
           <div class="stat-body"><div class="stat-value"><%= stats.active %></div><div class="stat-hint"><i class="bi bi-check2-circle"></i> Valid certificates</div></div>
@@ -81,7 +81,7 @@
               <option value="category" <%= sort === 'category' ? 'selected' : '' %>>Category</option>
             </select>
           </div>
-          <div class="d-flex gap-2">
+          <div class="filter-actions">
             <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i> Apply</button>
             <a href="/expirations?status=<%= status %>" class="btn btn-outline-secondary">Reset</a>
           </div>
@@ -107,7 +107,7 @@
                   <tr class="<%= certificate.status === 'expired' ? 'row-expired' : (certificate.status === 'expiring' ? 'row-expiring' : '') %>">
                     <td>
                       <div class="user-cell">
-                        <span class="avatar" style="width:32px;height:32px;font-size:11px"><%= initials(certificate.full_name) %></span>
+                        <span class="avatar avatar-sm"><%= initials(certificate.full_name) %></span>
                         <span>
                           <a href="/trainers/<%= certificate.trainer_id %>" class="user-name d-block"><%= certificate.full_name %></a>
                           <span class="user-meta"><i class="bi bi-hash"></i><%= certificate.trainer_code %></span>

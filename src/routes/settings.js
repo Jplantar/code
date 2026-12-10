@@ -34,7 +34,8 @@ function renderSettings(req, res, { errors = {}, smtpErrors = {}, status = 200, 
       fromName: smtpValues.fromName !== undefined ? smtpValues.fromName : smtpConfig.fromName,
       hasPassword: hasStoredPassword() || Boolean(smtpConfig.pass),
       passwordSource: smtpConfig.passwordSource,
-      source: smtpConfig.source
+      source: smtpConfig.source,
+      replyTo: smtpConfig.replyTo
     },
     uploadLimit: config.upload.maxBytes,
     schedulerEnabled: config.scheduler.enabled,

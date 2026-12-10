@@ -27,7 +27,7 @@
       </div>
 
       <div class="settings-grid">
-        <div class="stack-12" style="display:flex;flex-direction:column;gap:20px">
+        <div class="stack-20">
           <div class="panel">
             <div class="panel-header">
               <div>
@@ -208,6 +208,7 @@
                 <div class="kv-row"><span class="k">Host</span><span class="v mono"><%= smtp.host %>:<%= smtp.port %></span></div>
                 <div class="kv-row"><span class="k">Encryption</span><span class="v"><%= smtp.secure ? 'SSL/TLS' : 'STARTTLS' %></span></div>
                 <div class="kv-row"><span class="k">Sender</span><span class="v"><%= smtp.user || 'Not set' %></span></div>
+                <div class="kv-row"><span class="k">Replies to</span><span class="v"><%= smtp.replyTo || '—' %></span></div>
                 <div class="kv-row"><span class="k">App password</span><span class="v"><%= smtp.hasPassword ? 'Saved (encrypted)' : 'Not set' %></span></div>
                 <div class="kv-row"><span class="k">Source</span><span class="v"><%= smtp.source === 'database' ? 'Admin Settings' : (smtp.source === 'environment' ? 'Environment (.env)' : 'Not configured') %></span></div>
               </div>

@@ -51,6 +51,7 @@
               <div class="kv-row"><span class="k">Encryption</span><span class="v"><%= smtp.secure ? 'SSL/TLS (secure)' : 'STARTTLS' %></span></div>
               <div class="kv-row"><span class="k">Sender account</span><span class="v"><%= smtp.user || 'Not set' %></span></div>
               <div class="kv-row"><span class="k">From name</span><span class="v"><%= smtp.fromName %></span></div>
+              <div class="kv-row"><span class="k">Replies routed to</span><span class="v"><%= smtp.replyTo || recipient || 'Not configured' %></span></div>
               <div class="kv-row"><span class="k">Reminder delivery</span><span class="v">Each trainer's own email</span></div>
               <div class="kv-row"><span class="k">Fallback recipient</span><span class="v"><%= recipient || 'Not configured' %></span></div>
               <div class="kv-row"><span class="k">Automated reminders</span><span class="v"><span class="status-indicator <%= notificationsEnabled ? 'on' : 'off' %>"><span class="dot"></span><%= notificationsEnabled ? 'Enabled' : 'Paused' %></span></span></div>
@@ -191,7 +192,7 @@
               <option value="failed" <%= status === 'failed' ? 'selected' : '' %>>Failed</option>
             </select>
           </div>
-          <div class="d-flex gap-2">
+          <div class="filter-actions">
             <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i> Filter</button>
             <% if (search || status) { %><a href="/notifications" class="btn btn-outline-secondary">Reset</a><% } %>
           </div>

@@ -57,6 +57,12 @@ function fromAddress() {
   return `"${String(smtp.fromName || '').replace(/"/g, '')}" <${smtp.user}>`;
 }
 
+// Replies to reminders/tests go to the admin inbox, not the automated sender.
+function replyToAddress() {
+  const smtp = getSmtpConfig();
+  return String(smtp.replyTo || '').trim() || undefined;
+}
+
 function reminderContent({ trainerName, categoryName, certificateNumber, expirationDate, trainerEmail }) {
   const days = daysUntil(expirationDate);
   const subject = `Certificate renewal reminder: ${trainerName} — ${categoryName} (expires ${formatDate(expirationDate)})`;
@@ -78,7 +84,7 @@ function reminderContent({ trainerName, categoryName, certificateNumber, expirat
     trainerEmail ? `Trainer email on record: ${trainerEmail}` : '',
     '',
     'This is an automated reminder from the TVET Trainer Certification Monitoring System.',
-    'Please do not reply directly to this email.'
+    'Replies to this email will be sent to the TVET administrator.'
   ].filter(Boolean).join('\n');
 
   const html = `<!doctype html>
@@ -104,7 +110,7 @@ function reminderContent({ trainerName, categoryName, certificateNumber, expirat
       </div>
     </div>
     <div style="padding:16px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
-      Automated reminder from the TVET Trainer Certification Monitoring System. Please do not reply to this email.
+      Automated reminder from the TVET Trainer Certification Monitoring System. Replies to this email will be sent to the TVET administrator.
     </div>
   </div>
 </body></html>`;
@@ -132,6 +138,7 @@ async function sendReminder(recipient, certificate) {
     const info = await mailer.sendMail({
       from: fromAddress(),
       to: recipient,
+      replyTo: replyToAddress(),
       subject: content.subject,
       text: content.text,
       html: content.html
@@ -154,14 +161,38 @@ async function sendTestEmail(recipient) {
     const info = await mailer.sendMail({
       from: fromAddress(),
       to: recipient,
+      replyTo: replyToAddress(),
       subject: 'TVET Certification Monitoring — test email',
-      text: 'This is a test email from the TVET Trainer Certification Monitoring System. If you received it, your Gmail SMTP configuration is working correctly.',
-      html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:24px auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;color:#1e293b;">
-        <h2 style="margin:0 0 12px;color:#0038a8;">SMTP test successful</h2>
-        <p style="line-height:1.6;">This is a test email from the <strong>TVET Trainer Certification Monitoring System</strong>.</p>
-        <p style="line-height:1.6;">If you received it, your Gmail SMTP configuration is working correctly and reminders can be delivered.</p>
-        <p style="margin-top:20px;font-size:12px;color:#64748b;">Sent ${escapeHtml(new Date().toISOString())}</p>
-      </div>`
+      text: [
+        'TVET TRAINER CERTIFICATION MONITORING SYSTEM',
+        '',
+        'SMTP CONFIGURATION TEST',
+        '',
+        'This is a test email from the TVET Trainer Certification Monitoring System.',
+        'If you received it, your Gmail SMTP configuration is working correctly and',
+        'expiration reminders can be delivered.',
+        '',
+        'Replies to this email will be sent to the TVET administrator.'
+      ].join('\n'),
+      html: `<!doctype html>
+<html><body style="margin:0;padding:0;background:#f3f6fb;font-family:Arial,Helvetica,sans-serif;color:#1e293b;">
+  <div style="max-width:600px;margin:24px auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
+    <div style="background:linear-gradient(135deg,#002147,#0038a8);padding:24px 28px;color:#ffffff;">
+      <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.8;">TVET Certification Monitoring</div>
+      <h1 style="margin:8px 0 0;font-size:21px;font-weight:700;">SMTP test successful</h1>
+    </div>
+    <div style="padding:26px 28px;">
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">This is a test email from the <strong>TVET Trainer Certification Monitoring System</strong>.</p>
+      <div style="margin:0;padding:14px 16px;border-left:4px solid #0f9d76;background:#ecfdf5;border-radius:6px;font-size:14px;line-height:1.6;">
+        If you received this message, your Gmail SMTP configuration is working correctly and expiration reminders can be delivered.
+      </div>
+      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#475569;">Replies to this email will be sent to the TVET administrator.</p>
+    </div>
+    <div style="padding:16px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
+      Automated test message from the TVET Trainer Certification Monitoring System · Sent ${escapeHtml(new Date().toISOString())}
+    </div>
+  </div>
+</body></html>`
     });
     return { ok: true, messageId: info.messageId };
   } catch (error) {

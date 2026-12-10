@@ -518,6 +518,7 @@ h1, h2, h3, h4, h5, h6 { color: var(--navy-900); font-weight: 650; }
   gap: 15px;
   margin-bottom: 22px;
 }
+.stats-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stat-card {
   position: relative;
   display: flex;
@@ -533,6 +534,7 @@ h1, h2, h3, h4, h5, h6 { color: var(--navy-900); font-weight: 650; }
   transition: transform .16s ease, box-shadow .16s ease;
 }
 .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); color: inherit; }
+.stat-card:focus-visible { outline: 3px solid rgba(0, 56, 168, .35); outline-offset: 2px; }
 .stat-card::after {
   content: "";
   position: absolute;
@@ -583,7 +585,11 @@ h1, h2, h3, h4, h5, h6 { color: var(--navy-900); font-weight: 650; }
 
 /* ---------- Tables ---------- */
 
-.table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+.table-responsive::-webkit-scrollbar { height: 10px; }
+.table-responsive::-webkit-scrollbar-track { background: transparent; }
+.table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; border: 3px solid #fff; }
+.table-responsive::-webkit-scrollbar-thumb:hover { background: #b6c2d2; }
 .table-clean { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; font-size: 13px; }
 .table-clean thead th {
   background: #f8fafc;
@@ -646,6 +652,7 @@ h1, h2, h3, h4, h5, h6 { color: var(--navy-900); font-weight: 650; }
   border: 1px solid rgba(0, 56, 168, .12);
 }
 .avatar-lg { width: 64px; height: 64px; font-size: 21px; border-radius: 18px; }
+.avatar-sm { width: 32px; height: 32px; font-size: 11px; border-radius: 50%; }
 .user-cell { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .user-cell .user-name { font-weight: 600; color: var(--navy-900); font-size: 13px; white-space: nowrap; }
 .user-cell .user-meta { font-size: 11.3px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
@@ -673,7 +680,6 @@ h1, h2, h3, h4, h5, h6 { color: var(--navy-900); font-weight: 650; }
 .badge-soft.gray { color: var(--muted); background: #f1f5f9; }
 .badge-soft.red { color: var(--red-700); background: var(--red-50); }
 .badge-soft.green { color: var(--green-700); background: var(--green-50); }
-.badge-soft.gray { color: var(--muted); background: #f1f5f9; }
 
 .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 
@@ -794,6 +800,7 @@ textarea.form-control { min-height: 92px; resize: vertical; }
 }
 .filter-search .form-control { padding-left: 34px; }
 
+.filter-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .active-filters { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 11px 18px; border-bottom: 1px solid var(--border); background: #fff; }
 .filter-chip {
   display: inline-flex; align-items: center; gap: 5px;
@@ -1029,6 +1036,7 @@ textarea.form-control { min-height: 92px; resize: vertical; }
 .hr-soft { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 .stack-8 { display: flex; flex-direction: column; gap: 8px; }
 .stack-12 { display: flex; flex-direction: column; gap: 12px; }
+.stack-20 { display: flex; flex-direction: column; gap: 20px; }
 .inline-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mt-0 { margin-top: 0 !important; }
 
@@ -1082,6 +1090,8 @@ textarea.form-control { min-height: 92px; resize: vertical; }
   .profile-head { flex-wrap: wrap; }
   .table-clean thead th, .table-clean tbody td { padding: 10px 12px; }
   .filter-bar { padding: 13px 14px; }
+  .filter-actions { margin-left: 0; width: 100%; }
+  .filter-actions .btn { flex: 1 1 auto; justify-content: center; }
   .pagination-bar { padding: 13px 14px; }
   .panel-header { padding: 14px 16px; }
   .panel-body { padding: 16px; }
@@ -1097,6 +1107,17 @@ textarea.form-control { min-height: 92px; resize: vertical; }
   .stat-top { flex-direction: row-reverse; align-items: center; }
   .stat-card .stat-body { order: 2; }
   .stat-value { font-size: 23px; }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ---------- Print ---------- */

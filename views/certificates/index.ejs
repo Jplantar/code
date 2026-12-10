@@ -56,7 +56,7 @@
               <option value="category" <%= sort === 'category' ? 'selected' : '' %>>Category</option>
             </select>
           </div>
-          <div class="d-flex gap-2">
+          <div class="filter-actions">
             <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i> Filter</button>
             <% if (filters.search || filters.status || filters.category_id) { %><a href="/certificates" class="btn btn-outline-secondary">Reset</a><% } %>
           </div>
@@ -85,7 +85,7 @@
                     </td>
                     <td>
                       <div class="user-cell">
-                        <span class="avatar" style="width:32px;height:32px;font-size:11px"><%= initials(certificate.full_name) %></span>
+                        <span class="avatar avatar-sm"><%= initials(certificate.full_name) %></span>
                         <span>
                           <a href="/trainers/<%= certificate.trainer_id %>" class="user-name d-block"><%= certificate.full_name %></a>
                           <span class="user-meta"><i class="bi bi-hash"></i><%= certificate.trainer_code %></span>

@@ -49,7 +49,10 @@ const config = {
     user: (process.env.SMTP_USER || '').trim(),
     pass: process.env.SMTP_PASS || '',
     fromName: process.env.MAIL_FROM_NAME || 'TVET Certification Monitoring',
-    notificationEmail: (process.env.ADMIN_NOTIFICATION_EMAIL || '').trim()
+    notificationEmail: (process.env.ADMIN_NOTIFICATION_EMAIL || '').trim(),
+    // Where replies to notification emails should go. Falls back to the admin
+    // notification inbox when not set.
+    replyTo: (process.env.REPLY_TO_EMAIL || process.env.ADMIN_NOTIFICATION_EMAIL || '').trim()
   },
   scheduler: {
     enabled: bool(process.env.REMINDER_SCHEDULER_ENABLED, true),
