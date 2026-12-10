@@ -715,6 +715,9 @@ textarea.form-control { min-height: 92px; resize: vertical; }
 
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
 .form-grid .span-2 { grid-column: span 2; }
+.validity-field { display: flex; gap: 8px; }
+.validity-field .form-control { max-width: 110px; }
+.validity-field .form-select { max-width: 130px; }
 .form-section + .form-section { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border); }
 .form-section-head { margin-bottom: 16px; }
 .form-section-head h3 { font-size: 13.5px; margin: 0 0 3px; display: flex; align-items: center; gap: 8px; }
@@ -1114,6 +1117,7 @@ textarea.form-control { min-height: 92px; resize: vertical; }
   .page-heading-actions .btn { flex: 1 1 auto; justify-content: center; }
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .span-2 { grid-column: auto; }
+  .validity-field .form-control, .validity-field .form-select { max-width: none; }
   .info-list { grid-template-columns: 1fr; }
   .info-row:nth-last-child(-n+2) { border-bottom: 1px solid #edf1f7; }
   .info-row:last-child { border-bottom: 0; }

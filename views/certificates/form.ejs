@@ -69,7 +69,7 @@
                   <select class="form-select <%= errors.category_id ? 'is-invalid' : '' %>" id="category_id" name="category_id" required>
                     <option value="">Select a category…</option>
                     <% categories.forEach(function (category) { %>
-                      <option value="<%= category.id %>" data-validity="<%= category.validity_months || 36 %>" <%= String(certificate.category_id) === String(category.id) ? 'selected' : '' %>><%= category.name %><%= category.code ? ' (' + category.code + ')' : '' %></option>
+                      <option value="<%= category.id %>" data-validity-value="<%= category.validity_months || 36 %>" data-validity-unit="<%= category.validity_unit || 'months' %>" <%= String(certificate.category_id) === String(category.id) ? 'selected' : '' %>><%= category.name %><%= category.code ? ' (' + category.code + ')' : '' %></option>
                     <% }); %>
                   </select>
                   <% if (errors.category_id) { %><div class="invalid-feedback"><%= errors.category_id %></div><% } %>

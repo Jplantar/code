@@ -6,9 +6,17 @@ const { execFile, get, run, all } = require('./index');
 const config = require('../config');
 const path = require('node:path');
 
-/** Create the schema if it does not exist. */
+/** Create the schema if it does not exist, then apply small in-place upgrades. */
 function migrate() {
   execFile(path.join(__dirname, 'schema.sql'));
+
+  // Older databases were created before categories supported a validity unit.
+  const columns = all('PRAGMA table_info(certificate_categories)').map((column) => column.name);
+  if (!columns.includes('validity_unit')) {
+    run(`ALTER TABLE certificate_categories
+         ADD COLUMN validity_unit TEXT NOT NULL DEFAULT 'months'
+         CHECK (validity_unit IN ('days', 'months'))`);
+  }
 }
 
 function findAdminByEmailOrUsername(identifier) {

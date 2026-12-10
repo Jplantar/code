@@ -48,8 +48,14 @@
               </div>
 
               <div>
-                <label class="form-label" for="validity_months">Default validity (months) <span class="req">*</span></label>
-                <input type="number" class="form-control <%= errors.validity_months ? 'is-invalid' : '' %>" id="validity_months" name="validity_months" value="<%= category.validity_months || 36 %>" min="1" max="120" step="1" required>
+                <label class="form-label" for="validity_months">Default validity <span class="req">*</span></label>
+                <div class="validity-field">
+                  <input type="number" class="form-control <%= errors.validity_months ? 'is-invalid' : '' %>" id="validity_months" name="validity_months" value="<%= category.validity_months || 36 %>" min="1" max="120" step="1" required>
+                  <select class="form-select" id="validity_unit" name="validity_unit" aria-label="Validity unit">
+                    <option value="months" <%= (category.validity_unit || 'months') === 'months' ? 'selected' : '' %>>Months</option>
+                    <option value="days" <%= category.validity_unit === 'days' ? 'selected' : '' %>>Days</option>
+                  </select>
+                </div>
                 <% if (errors.validity_months) { %><div class="invalid-feedback"><%= errors.validity_months %></div><% } %>
                 <div class="form-text">Used to suggest the expiration date when adding a certificate.</div>
               </div>

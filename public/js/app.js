@@ -101,6 +101,24 @@
     return copy;
   }
 
+  function addDays(date, days) {
+    var copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    copy.setDate(copy.getDate() + days);
+    return copy;
+  }
+
+  function addValidity(date, value, unit) {
+    return unit === 'days' ? addDays(date, value) : addMonths(date, value);
+  }
+
+  function readValidity(option) {
+    if (!option) return { value: 0, unit: 'months' };
+    return {
+      value: parseInt(option.getAttribute('data-validity-value') || '0', 10),
+      unit: option.getAttribute('data-validity-unit') || 'months'
+    };
+  }
+
   function computeStatus(expiration, now) {
     if (!expiration) return null;
     var expires = new Date(expiration + 'T00:00:00');
@@ -136,13 +154,12 @@
 
   if (categorySelect && expiryInput) {
     categorySelect.addEventListener('change', function () {
-      var option = categorySelect.options[categorySelect.selectedIndex];
-      var months = option ? parseInt(option.getAttribute('data-validity') || '0', 10) : 0;
-      if (!issueInput || !issueInput.value || !months) return;
+      var validity = readValidity(categorySelect.options[categorySelect.selectedIndex]);
+      if (!issueInput || !issueInput.value || !validity.value) return;
       if (expiryInput.value && !autoFilled) return;
       var issue = new Date(issueInput.value + 'T00:00:00');
       if (isNaN(issue.getTime())) return;
-      expiryInput.value = toISO(addMonths(issue, months));
+      expiryInput.value = toISO(addValidity(issue, validity.value, validity.unit));
       autoFilled = true;
       updatePreview();
     });
@@ -159,12 +176,11 @@
   if (issueInput) {
     issueInput.addEventListener('change', function () {
       if (!autoFilled || !categorySelect) return;
-      var option = categorySelect.options[categorySelect.selectedIndex];
-      var months = option ? parseInt(option.getAttribute('data-validity') || '0', 10) : 0;
-      if (!months) return;
+      var validity = readValidity(categorySelect.options[categorySelect.selectedIndex]);
+      if (!validity.value) return;
       var issue = new Date(issueInput.value + 'T00:00:00');
       if (isNaN(issue.getTime())) return;
-      expiryInput.value = toISO(addMonths(issue, months));
+      expiryInput.value = toISO(addValidity(issue, validity.value, validity.unit));
       updatePreview();
     });
   }

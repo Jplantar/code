@@ -65,6 +65,14 @@ function truncate(text, length = 60) {
   return value.length > length ? `${value.slice(0, length - 1)}…` : value;
 }
 
+function validityLabel(value, unit = 'months') {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount <= 0) return '—';
+  const isDays = unit === 'days';
+  const noun = isDays ? 'day' : 'month';
+  return `${amount} ${noun}${amount === 1 ? '' : 's'}`;
+}
+
 function statusInfo(key) {
   return statusMeta(key);
 }
@@ -78,5 +86,6 @@ module.exports = {
   initials,
   fileIcon,
   truncate,
+  validityLabel,
   statusInfo
 };

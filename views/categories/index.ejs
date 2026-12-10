@@ -51,7 +51,7 @@
                       <% if (category.code) { %><span class="badge-soft blue"><%= category.code %></span><% } else { %><span class="muted">—</span><% } %>
                     </td>
                     <td><span class="muted" title="<%= category.description || '' %>"><%= truncate(category.description || '—', 52) %></span></td>
-                    <td><span class="badge-soft gray"><%= category.validity_months %> months</span></td>
+                    <td><span class="badge-soft gray"><%= validityLabel(category.validity_months, category.validity_unit) %></span></td>
                     <td>
                       <% if (category.certificate_count > 0) { %>
                         <a href="/certificates?category_id=<%= category.id %>" class="badge-soft teal"><i class="bi bi-award"></i> <%= category.certificate_count %></a>

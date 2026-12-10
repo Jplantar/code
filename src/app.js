@@ -12,7 +12,7 @@ const { migrate, getSettingsObject } = require('./db/helpers');
 const { SqliteSessionStore } = require('./lib/session-store');
 const { csrfMiddleware, verifyCsrf } = require('./lib/csrf');
 const { flashMiddleware } = require('./lib/flash');
-const { formatDate, formatDateTime, formatBytes, expirationHint, todayLong, initials, fileIcon, truncate, statusInfo } = require('./lib/format');
+const { formatDate, formatDateTime, formatBytes, expirationHint, todayLong, initials, fileIcon, truncate, validityLabel, statusInfo } = require('./lib/format');
 const { statusMeta, daysUntil } = require('./lib/status');
 const { notFound, errorHandler } = require('./middleware/errors');
 const { requireAuth } = require('./lib/auth');
@@ -114,6 +114,7 @@ function createApp() {
     res.locals.initials = initials;
     res.locals.fileIcon = fileIcon;
     res.locals.truncate = truncate;
+    res.locals.validityLabel = validityLabel;
     res.locals.statusInfo = statusInfo;
     res.locals.statusMeta = statusMeta;
     res.locals.daysUntil = daysUntil;

@@ -44,7 +44,8 @@ const categorySchema = z.object({
   name: requiredText(2, 100, 'Category name'),
   code: z.string().trim().max(20, 'Code must be at most 20 characters.').optional().default(''),
   description: trimmed(500, 'Description').optional().default(''),
-  validity_months: z.coerce.number().int().min(1, 'Validity must be at least 1 month.').max(120, 'Validity cannot exceed 120 months.')
+  validity_months: z.coerce.number().int().min(1, 'Validity must be at least 1.').max(120, 'Validity cannot exceed 120.'),
+  validity_unit: z.enum(['months', 'days']).default('months')
 });
 
 const certificateSchema = z.object({

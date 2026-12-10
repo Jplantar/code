@@ -44,7 +44,7 @@ router.get('/new', (req, res) => {
     pageTitle: 'Add Certificate Category',
     activeNav: 'categories',
     mode: 'create',
-    category: { name: '', code: '', description: '', validity_months: 36 },
+    category: { name: '', code: '', description: '', validity_months: 36, validity_unit: 'months' },
     errors: {}
   });
 });
@@ -74,13 +74,14 @@ router.post('/', (req, res) => {
   }
 
   run(
-    `INSERT INTO certificate_categories (name, code, description, validity_months)
-     VALUES (:name, :code, :description, :validity_months)`,
+    `INSERT INTO certificate_categories (name, code, description, validity_months, validity_unit)
+     VALUES (:name, :code, :description, :validity_months, :validity_unit)`,
     {
       name: data.name,
       code: data.code ? data.code.toUpperCase() : null,
       description: data.description || '',
-      validity_months: data.validity_months
+      validity_months: data.validity_months,
+      validity_unit: data.validity_unit
     }
   );
 
@@ -136,6 +137,7 @@ router.post('/:id', (req, res) => {
        code = :code,
        description = :description,
        validity_months = :validity_months,
+       validity_unit = :validity_unit,
        updated_at = datetime('now')
      WHERE id = :id`,
     {
@@ -143,7 +145,8 @@ router.post('/:id', (req, res) => {
       name: data.name,
       code: data.code ? data.code.toUpperCase() : null,
       description: data.description || '',
-      validity_months: data.validity_months
+      validity_months: data.validity_months,
+      validity_unit: data.validity_unit
     }
   );
 

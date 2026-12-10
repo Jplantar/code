@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS certificate_categories (
   code            TEXT UNIQUE COLLATE NOCASE,
   description     TEXT,
   validity_months INTEGER NOT NULL DEFAULT 36 CHECK (validity_months BETWEEN 1 AND 120),
+  validity_unit   TEXT NOT NULL DEFAULT 'months' CHECK (validity_unit IN ('days', 'months')),
   created_at      TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );

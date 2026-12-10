@@ -193,7 +193,7 @@ function getTrainerByEmail(email, excludeId = null) {
 }
 
 function listTags() {
-  return all('SELECT id, name, code, validity_months FROM certificate_categories ORDER BY name');
+  return all('SELECT id, name, code, validity_months, validity_unit FROM certificate_categories ORDER BY name');
 }
 
 function trainerOptions() {
